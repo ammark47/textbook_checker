@@ -46,10 +46,19 @@ def test_fixture_findings_survive_real_docx_and_pdf_files(name: str, nlp: Any) -
     assert signature(ingest(io.BytesIO(pdf))) == direct
 
 
+def test_clean_exercise_fixture_has_no_missing_explanation_false_positives(nlp: Any) -> None:
+    book = load_book(DEFAULT_FIXTURES / "16_clean_with_exercises.toml")
+    document = to_ingested_document(book)
+    result = analyze(document, AnalysisConfiguration.from_dict(book.configuration), nlp=nlp)
+    assert not any(finding.rule == "MISSING_EXPLANATION" for finding in result.findings)
+
+
 def test_evaluation_reports_counts_from_a_real_run(nlp: Any) -> None:
     report = evaluate(nlp=nlp)
 
     assert report["fixtures"] == 22
+    me = report["per_rule"]["MISSING_EXPLANATION"]
+    assert me["false_positives"] == 0
     assert set(report["per_rule"]) == set(ALL_RULES)
     expected = sum(len(book.expected_findings) for book in load_books(DEFAULT_FIXTURES))
     micro = report["micro"]

@@ -13,6 +13,7 @@ from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.context import AnalysisContext, is_teaching_section
 from engine.analysis.dependencies import prerequisite_edges, related_edges
 from engine.analysis.explanations import (
+    concepts_introduced_in_definiens,
     demote_undeveloped_headings,
     promote_cross_sentence_definitions,
 )
@@ -75,6 +76,7 @@ def analyze(
     )
     entries, occurrence_list = drop_unmatched(entries, raw_occurrences)
     occurrences = tuple(occurrence_list)
+    definiens_introduced = concepts_introduced_in_definiens(annotated.blocks, occurrences)
     stage("tracking_occurrences", 78)
 
     teaching = frozenset(
@@ -98,6 +100,7 @@ def analyze(
         occurrences=occurrences,
         relations=relations,
         prerequisites=prerequisites,
+        definiens_introduced=definiens_introduced,
     )
     outputs = {name: factory().score(context) for name, factory in SCORERS.items()}
     selected = outputs[config.scoring_method]

@@ -219,7 +219,7 @@ def build_empty_docx() -> bytes:
 def long_paragraph(topic: str, sentences: int = 6) -> str:
     """Deterministic filler prose so documents pass minimum-content thresholds."""
     templates = [
-        f"The study of {topic} rewards careful attention to detail.",
+        f"Careful readers notice how {topic} connects ideas from earlier chapters.",
         f"Students often find that {topic} connects to earlier material in useful ways.",
         f"Working through examples of {topic} builds lasting intuition.",
         f"Historically, {topic} developed alongside practical applications.",
