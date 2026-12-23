@@ -1,0 +1,15 @@
+# Substrings matched against normalized concept names in top MISSING_EXPLANATION findings.
+# Lines are lowercase; "#" starts a comment. Coordinator gates fail when any top-N hit matches.
+
+# Geographic / publisher boilerplate often surfaced from chapter openers
+united states
+united state
+european union
+north america
+south america
+latin america
+global economy
+macroeconomic perspective
+fiscal policy
+monetary policy
+openstax

@@ -1,4 +1,4 @@
-"""Command-line interface: ``python -m engine {ingest,analyze,walkthrough,evaluate,benchmark} ...``.
+"""Command-line interface for engine subcommands (ingest, analyze, evaluate, and others).
 
 Works without Django, a database, or network access.
 """
@@ -17,6 +17,7 @@ from engine.ingestion.errors import IngestionError
 EXIT_OK = 0
 EXIT_USAGE = 2
 EXIT_UNPROCESSABLE = 3
+EXIT_QUALITY = 4
 
 
 def _write_json(data: Any, output: Path | None) -> None:
@@ -191,6 +192,115 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_diagnose(args: argparse.Namespace) -> int:
+    from engine.quality.diagnose import diagnose_report  # noqa: PLC0415
+
+    payload = json.loads(args.file.read_text(encoding="utf-8"))
+    report = diagnose_report(
+        payload,
+        label=args.label or args.file.stem,
+        missing_explanation_top_n=args.top_missing,
+    )
+    _write_json(report, args.output)
+    if not args.output:
+        print(
+            f"Flagged {report['summary']['flagged_findings']} / "
+            f"{report['summary']['findings']} findings; "
+            f"top MISSING_EXPLANATION denylist hits: "
+            f"{report['missing_explanation_top']['denylist_hits']}"
+        )
+    return EXIT_OK
+
+
+def cmd_quality_check(args: argparse.Namespace) -> int:
+    from engine.quality.gates import QualityGates  # noqa: PLC0415
+    from engine.quality.runner import (  # noqa: PLC0415
+        default_sample_paths,
+        run_quality_loop,
+        write_sample_reports,
+    )
+
+    gates = QualityGates(
+        missing_explanation_top_n=args.top_missing,
+        max_denylist_hits_in_top_missing=args.max_denylist_hits,
+        max_high_severity_flags_in_top_missing=args.max_high_flags,
+    )
+    var_dir = args.var_dir
+    sample_paths = list(args.samples or [])
+    if args.analyze_samples:
+        sample_paths = sample_paths or default_sample_paths(var_dir)
+        if not sample_paths and args.generate_benchmark:
+            from engine.tests.fixtures.benchmark_book import main as build_benchmark  # noqa: PLC0415
+
+            build_benchmark(var_dir)
+            sample_paths = default_sample_paths(var_dir)
+        if sample_paths:
+            config = _load_configuration(args.config)
+            written = write_sample_reports(sample_paths, var_dir / "analysis", config=config)
+            analysis_dir = var_dir / "analysis"
+            sys.stderr.write(f"Wrote {len(written)} analysis report(s) under {analysis_dir}\n")
+            sample_paths = written
+    elif not sample_paths:
+        sample_paths = [
+            path
+            for path in (var_dir / "analysis").glob("*.analysis.json")
+            if path.is_file()
+        ]
+
+    evaluation_path = args.evaluate_output or (var_dir / "evaluate.json")
+    from engine.evaluation.runner import DEFAULT_FIXTURES  # noqa: PLC0415
+
+    fixtures = args.fixtures or DEFAULT_FIXTURES
+    if args.skip_evaluate and evaluation_path.is_file():
+        evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
+        result = run_quality_loop(
+            fixtures=fixtures,
+            sample_reports=sample_paths,
+            gates=gates,
+            evaluation=evaluation,
+        )
+    else:
+        result = run_quality_loop(
+            fixtures=fixtures,
+            sample_reports=sample_paths,
+            gates=gates,
+        )
+        evaluation_path.parent.mkdir(parents=True, exist_ok=True)
+        evaluation_path.write_text(
+            json.dumps(result["evaluation"], indent=2, ensure_ascii=False, default=str) + "\n",
+            encoding="utf-8",
+        )
+
+    diagnose_dir = var_dir / "diagnosis"
+    diagnose_dir.mkdir(parents=True, exist_ok=True)
+    for diagnosis in result["diagnoses"]:
+        label = diagnosis.get("label") or "sample"
+        _write_json(diagnosis, diagnose_dir / f"{label}.diagnosis.json")
+
+    summary_path = args.output or (var_dir / "quality-check.json")
+    _write_json(
+        {
+            "gates": result["gates"],
+            "gates_config": result["gates_config"],
+            "evaluation_fixture_count": result["evaluation"]["fixtures"],
+            "diagnosis_labels": [item.get("label") for item in result["diagnoses"]],
+        },
+        summary_path,
+    )
+
+    passed = bool(result["gates"]["passed"])
+    if not args.output:
+        status = "PASS" if passed else "FAIL"
+        print(f"Quality gates: {status}")
+        for check in result["gates"]["checks"]:
+            line = (
+                f"  [{check['status'].upper()}] {check['name']}: "
+                f"{check['detail']} ({check['measured']})"
+            )
+            print(line)
+    return EXIT_OK if passed else EXIT_QUALITY
+
+
 def cmd_benchmark(args: argparse.Namespace) -> int:
     from engine.benchmark import run_benchmark  # noqa: PLC0415
 
@@ -204,7 +314,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     parser = argparse.ArgumentParser(prog="python -m engine", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true", help="Log progress to stderr.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -247,6 +357,60 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--no-memory", action="store_true")
     benchmark.add_argument("--output", type=Path)
     benchmark.set_defaults(handler=cmd_benchmark)
+
+    diagnose = commands.add_parser(
+        "diagnose",
+        help="Heuristic false-positive scan of an analysis JSON report.",
+    )
+    diagnose.add_argument("file", type=Path, help="Analysis JSON from ``engine analyze --output``.")
+    diagnose.add_argument("--output", type=Path, help="Write diagnosis JSON to a file.")
+    diagnose.add_argument("--label", help="Label used in gate check names.")
+    diagnose.add_argument("--top-missing", type=int, default=20)
+    diagnose.set_defaults(handler=cmd_diagnose)
+
+    quality = commands.add_parser(
+        "quality-check",
+        help="Run fixture evaluate, diagnose samples, and exit non-zero when gates fail.",
+    )
+    quality.add_argument(
+        "--var-dir",
+        type=Path,
+        default=Path("var"),
+        help="Directory for evaluate.json, analysis/, and diagnosis/ artifacts.",
+    )
+    quality.add_argument("--fixtures", type=Path, help="Labelled fixture directory for evaluate.")
+    quality.add_argument(
+        "--samples",
+        type=Path,
+        nargs="*",
+        help="Analysis JSON paths (or source PDF/DOCX when --analyze-samples is set).",
+    )
+    quality.add_argument(
+        "--analyze-samples",
+        action="store_true",
+        help="Run analyze on bundled samples and write JSON under var-dir/analysis/.",
+    )
+    quality.add_argument(
+        "--generate-benchmark",
+        action="store_true",
+        help="Build synthetic benchmark-book PDF/DOCX in var-dir when samples are missing.",
+    )
+    quality.add_argument(
+        "--config", type=Path, help="Analysis configuration for --analyze-samples."
+    )
+    quality.add_argument(
+        "--output",
+        type=Path,
+        help="Summary JSON path (default var-dir/quality-check.json).",
+    )
+    quality.add_argument("--evaluate-output", type=Path, help="Where to write evaluate.json.")
+    quality.add_argument(
+        "--skip-evaluate", action="store_true", help="Reuse existing evaluate-output."
+    )
+    quality.add_argument("--top-missing", type=int, default=20)
+    quality.add_argument("--max-denylist-hits", type=int, default=0)
+    quality.add_argument("--max-high-flags", type=int, default=2)
+    quality.set_defaults(handler=cmd_quality_check)
     return parser
 
 
