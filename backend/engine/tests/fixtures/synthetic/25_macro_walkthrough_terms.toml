@@ -1,0 +1,45 @@
+title = "Walkthrough macro vocabulary"
+description = "Core macro phrases surface; filler bigram noise does not."
+labelled_rules = ["MISSING_EXPLANATION", "USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 22 Asset Purchases"
+paragraphs = [
+  "Markets priced in quantitative easing before officials met. Quantitative easing can lower long-term yields when the policy rate is stuck near zero.",
+  "Forecast round chatter should not become a glossary entry.",
+]
+
+[[sections]]
+heading = "Chapter 22 Definitions"
+paragraphs = [
+  "Quantitative easing is defined as large-scale central-bank purchases of securities when conventional rate cuts are exhausted.",
+  "The primary deficit excludes interest on legacy debt. Budget analysts revise the primary deficit after each employment report.",
+]
+
+[[sections]]
+heading = "Chapter 23 Debates"
+paragraphs = [
+  "Congress argues about the primary deficit even when interest costs dominate headlines.",
+  "Sovereign risk rises when external imbalances persist. Rating agencies cite sovereign risk in every downgrade memo.",
+  "Portfolio managers hedge sovereign risk before elections.",
+]
+
+[[sections]]
+heading = "Chapter 24 Review"
+paragraphs = [
+  "Reviewers track sovereign risk and the primary deficit across regions.",
+  "Analysts still cite sovereign risk when spreads widen.",
+  "Another forecast round headline repeats without teaching content.",
+]
+
+[[expected_findings]]
+rule = "USE_BEFORE_EXPLANATION"
+concept = "quantitative easing"
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "primary deficit"
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "sovereign risk"

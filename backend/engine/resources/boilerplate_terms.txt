@@ -26,6 +26,7 @@
 *policymaker
 *analyst
 *forecaster
+*legislator
 *author
 *textbook
 *paragraph
@@ -115,6 +116,7 @@ key concept
 main idea
 learning objective
 learning outcome
+forecast round
 real world
 real life
 everyday life

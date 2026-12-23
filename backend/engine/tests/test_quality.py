@@ -194,9 +194,12 @@ def test_macro_openstax_walkthrough_author_ready_top_lists(tmp_path: Path) -> No
     assert "liquidity trap" in missing_names
     assert "automatic stabilizer" in missing_names
     assert "forward guidance" in missing_names
+    assert "primary deficit" in missing_names
+    assert "sovereign risk" in missing_names
     use_names = [f.get("concept") for f in use_before]
     assert "fiscal multiplier" in use_names
     assert "current account" in use_names
+    assert "quantitative easing" in use_names
     banned = (
         "tradeoff",
         "horizontal axis",
