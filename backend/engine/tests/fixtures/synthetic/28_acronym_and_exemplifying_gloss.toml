@@ -1,0 +1,19 @@
+title = "Macro trade and public finance"
+description = "Parenthetical acronym expansions and same-sentence where-glosses count as definitions, not missing explanations."
+labelled_rules = ["MISSING_EXPLANATION", "USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Global institutions"
+paragraphs = [
+  "Nations balance political, social, and cultural interests. The World Trade Organization (WTO) is committed to lowering barriers to trade.",
+  "Later sections return to the WTO when comparing tariff and quota policies across regions.",
+  "The WTO publishes dispute rulings and the WTO assists smaller economies during negotiations.",
+]
+
+[[sections]]
+heading = "Chapter 2 Capital demand"
+paragraphs = [
+  "The two main sources of demand for physical capital are private sector investment, I, and government borrowing, where the government needs to borrow when spending exceeds revenue.",
+  "Government borrowing can crowd out private investment when national saving is unchanged.",
+  "Policymakers track government borrowing whenever the fiscal deficit widens.",
+]

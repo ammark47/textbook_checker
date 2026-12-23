@@ -101,9 +101,14 @@ def _heading_echo(name: str, section: dict[str, Any] | None) -> bool:
     if name_l == heading_l:
         return True
     tokens = name_l.split()
-    if len(tokens) >= 2 and rarest_word_zipf(normalized) < 4.0:
+    zipf = rarest_word_zipf(normalized)
+    if len(tokens) >= 2 and zipf < 4.0:
         # Multi-word macro phrases that share a section title are still vocabulary.
         return False
+    if len(tokens) >= 2 and zipf >= 4.0:
+        # Technical phrases named in a long section title ("Living Wages and Minimum Wages")
+        # are not apparatus echo unless the heading is essentially only the term.
+        return name_l == heading_l
     return len(tokens) >= 2 and all(token in heading_l for token in tokens)
 
 
