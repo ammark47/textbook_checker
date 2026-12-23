@@ -5,7 +5,9 @@ Build with::
     uv run python -m engine.tests.fixtures.samples.macro_borrower_excerpt var/
 
 Content mirrors geographic-heading false-positive scenarios (United States chapter
-openers) without bundling a full OpenStax PDF.
+openers) while still surfacing a small set of author-meaningful findings
+(``membrane potential`` as a deliberate cross-domain placeholder, ``current account``
+used before its definition).
 """
 
 from __future__ import annotations
@@ -19,6 +21,10 @@ _OPENING = (
     "Aggregate demand is defined as the total spending on goods and services in an economy "
     "at a given price level."
 )
+_EARLY_USE = (
+    "When imports exceed exports, the current account deficit widens and foreign lenders "
+    "demand higher yields on Treasury debt."
+)
 _FILLER = (
     "The United States trades with many partners. Borrowing from abroad can finance "
     "investment in the United States. Federal spending and tax policy can change total "
@@ -26,13 +32,34 @@ _FILLER = (
     "and costs. Students often read that tradeoff on the horizontal axis when plotting "
     "total spending."
 )
+_CURRENT_ACCOUNT_DEF = (
+    "The current account is defined as the sum of net exports, net primary income, and "
+    "net secondary income between residents and the rest of the world."
+)
+_TECH_NO_DEF = (
+    "Analysts sometimes describe debt sustainability with a membrane potential metaphor: "
+    "the membrane potential shifts when capital flows reverse and risk premia spike. "
+    "Review sessions revisit the membrane potential without restating the biology."
+)
 
 
 def macro_borrower_excerpt():
     return book(
-        ("The United States as a Global Borrower", 1, [_OPENING, _FILLER]),
-        ("United States in the Global Economy", 1, [_FILLER, _FILLER]),
-        ("Fiscal Policy in the United States", 1, [_FILLER, _FILLER]),
+        (
+            "The United States as a Global Borrower",
+            1,
+            [_OPENING, _EARLY_USE, _FILLER],
+        ),
+        (
+            "United States in the Global Economy",
+            1,
+            [_CURRENT_ACCOUNT_DEF, _FILLER, _FILLER, _TECH_NO_DEF],
+        ),
+        (
+            "Fiscal Policy in the United States",
+            1,
+            [_FILLER, _FILLER, _TECH_NO_DEF],
+        ),
         title="Macro excerpt (synthetic)",
     )
 

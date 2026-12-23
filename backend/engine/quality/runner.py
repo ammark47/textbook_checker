@@ -28,9 +28,16 @@ def ensure_sample_sources(var_dir: Path, *, generate_benchmark: bool = True) -> 
         )
 
         write_macro_excerpt(var_dir)
+    if not (var_dir / "macro-chart-phrases.pdf").is_file():
+        from engine.tests.fixtures.samples.macro_chart_phrases import (  # noqa: PLC0415
+            write as write_macro_chart,
+        )
+
+        write_macro_chart(var_dir)
     candidates = [
         var_dir / "benchmark-book.pdf",
         var_dir / "macro-borrower-excerpt.pdf",
+        var_dir / "macro-chart-phrases.pdf",
     ]
     return [path for path in candidates if path.is_file()]
 

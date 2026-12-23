@@ -1,0 +1,18 @@
+{
+  "macro-borrower-excerpt.pdf.analysis": {
+    "min_missing_explanation_in_top": 1,
+    "required_missing_concepts": ["membrane potential"],
+    "forbidden_missing_substrings": ["tradeoff", "horizontal axis", "united state", "economy", "benefit", "cost"],
+    "min_use_before_explanation_in_top": 1,
+    "required_use_before_concepts": ["current account"],
+    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"]
+  },
+  "macro-chart-phrases.pdf.analysis": {
+    "min_missing_explanation_in_top": 1,
+    "required_missing_concepts": ["membrane potential"],
+    "forbidden_missing_substrings": ["tradeoff", "horizontal axis", "vertical axis"],
+    "min_use_before_explanation_in_top": 0,
+    "required_use_before_concepts": [],
+    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis"]
+  }
+}
