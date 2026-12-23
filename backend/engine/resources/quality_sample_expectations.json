@@ -16,12 +16,14 @@
     "forbidden_use_before_substrings": ["tradeoff", "horizontal axis"]
   },
   "macro-openstax-walkthrough.pdf.analysis": {
-    "max_high_severity_missing_rows_in_top": 3,
-    "min_missing_explanation_in_top": 3,
+    "max_high_severity_missing_rows_in_top": 5,
+    "min_missing_explanation_in_top": 5,
     "required_missing_concepts": [
       "liquidity trap",
       "forward guidance",
-      "automatic stabilizer"
+      "automatic stabilizer",
+      "primary deficit",
+      "sovereign risk"
     ],
     "forbidden_missing_substrings": [
       "tradeoff",
@@ -35,10 +37,17 @@
       "tax withholding",
       "disposable income",
       "budget analyst",
-      "household budget"
+      "household budget",
+      "undefined shorthand",
+      "sovereign risk premia",
+      "legislator"
     ],
-    "min_use_before_explanation_in_top": 2,
-    "required_use_before_concepts": ["fiscal multiplier", "current account"],
+    "min_use_before_explanation_in_top": 3,
+    "required_use_before_concepts": [
+      "fiscal multiplier",
+      "current account",
+      "quantitative easing"
+    ],
     "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"]
   }
 }

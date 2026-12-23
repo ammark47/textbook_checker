@@ -20,6 +20,11 @@ _CHART_NOISE = (
     "between benefits and costs. The United States often appears as the example economy."
 )
 
+_LEARNING_OBJECTIVE = (
+    "By the end of this section you should relate national accounts data to open-economy "
+    "debates using the vocabulary introduced above."
+)
+
 
 def _def(term: str, gloss: str) -> str:
     return f"{term} is defined as {gloss}"
@@ -29,7 +34,7 @@ def _use_liquidity_trap() -> str:
     return (
         "When nominal interest rates approach zero, a liquidity trap can blunt conventional "
         "monetary stimulus. Central bankers then rely on forward guidance, yet a liquidity trap "
-        "may still leave aggregate spending sluggish. Historical episodes of a liquidity trap "
+        "may still leave spending sluggish. Historical episodes of a liquidity trap "
         "appear when deflation expectations become entrenched."
     )
 
@@ -47,7 +52,7 @@ def _use_natural_rate() -> str:
         "Labor economists track the natural rate of unemployment when judging whether policy is "
         "expansionary. Debates about the natural rate of unemployment resurfaced after large "
         "supply shocks. If inflation accelerates while unemployment sits below the natural rate "
-        "of unemployment, policymakers conclude that demand is overheating."
+        "of unemployment, Congress concludes that demand is overheating."
     )
 
 
@@ -57,6 +62,40 @@ def _use_multiplier_early() -> str:
         "fiscal multiplier larger than one. Staff briefings cite a fiscal multiplier even before "
         "the chapter defines the concept."
     )
+
+
+def _use_quantitative_easing_early() -> str:
+    return (
+        "Markets priced in quantitative easing long before the central bank published a "
+        "purchase schedule. Portfolio managers hedged as if quantitative easing would cap "
+        "long-term yields within weeks."
+    )
+
+
+def _use_primary_deficit() -> str:
+    return (
+        "The primary deficit excludes interest payments on legacy debt, yet Congress still "
+        "debates the size of the primary deficit when drafting annual budgets. Forecasters "
+        "revise the primary deficit whenever growth surprises arrive."
+    )
+
+
+def _use_sovereign_risk() -> str:
+    return (
+        "Rating agencies weigh sovereign risk when external imbalances widen. Sovereign risk "
+        "can spike even when the current account deficit narrows slowly."
+    )
+
+
+def _body_block() -> list[str]:
+    return [
+        _LEARNING_OBJECTIVE,
+        _use_liquidity_trap(),
+        _use_automatic_stabilizers(),
+        _use_primary_deficit(),
+        _use_sovereign_risk(),
+        _CHART_NOISE,
+    ]
 
 
 def macro_openstax_walkthrough():
@@ -72,28 +111,31 @@ def macro_openstax_walkthrough():
                     "the total spending on goods and services at a given price level.",
                 ),
                 _use_multiplier_early(),
-                _use_liquidity_trap(),
-                _CHART_NOISE,
+                _use_quantitative_easing_early(),
+                *_body_block(),
             ],
         )
     )
-    sections.append(
-        (
-            "19.1 Current Account and Capital Flows",
-            2,
-            [
-                (
-                    "When imports exceed exports, the current account deficit widens and "
-                    "foreign lenders demand higher yields on government debt."
-                ),
-                _use_liquidity_trap(),
-                _CHART_NOISE,
-            ],
+    for number, suffix in (
+        (1, "Current Account and Capital Flows"),
+        (2, "Exchange Rates in Practice"),
+    ):
+        sections.append(
+            (
+                f"19.{number} {suffix}",
+                2,
+                [
+                    (
+                        "When imports exceed exports, the current account deficit widens and "
+                        "foreign lenders demand higher yields on government debt."
+                    ),
+                    *_body_block(),
+                ],
+            )
         )
-    )
     sections.append(
         (
-            "19.2 Defining External Balance",
+            "19.3 Defining External Balance",
             2,
             [
                 _def(
@@ -106,64 +148,40 @@ def macro_openstax_walkthrough():
                     "that triggered it, holding monetary policy fixed.",
                 ),
                 _use_natural_rate(),
-                _CHART_NOISE,
+                *_body_block(),
             ],
         )
     )
+
     sections.append(
         (
             "Chapter 20 Unemployment and Inflation",
             1,
             [
                 _use_natural_rate(),
-                _use_liquidity_trap(),
-                _use_automatic_stabilizers(),
-                (
-                    "Monetary policy is defined as actions taken by a central bank to manage "
-                    "interest rates and the money supply."
+                *_body_block(),
+                _def(
+                    "Monetary policy",
+                    "actions taken by a central bank to manage interest rates and the money supply.",
                 ),
-                _CHART_NOISE,
             ],
         )
     )
-    sections.append(
-        (
-            "20.1 The Phillips Curve in Policy Debates",
-            2,
-            [
-                _use_natural_rate(),
-                _use_automatic_stabilizers(),
-                (
-                    "Policymakers once believed that a Phillips curve tradeoff could permanently "
-                    "lower unemployment without raising inflation."
-                ),
-                _CHART_NOISE,
-            ],
-        )
-    )
-    sections.append(
-        (
-            "20.2 Zero Lower Bound Episodes",
-            2,
-            [
-                _use_liquidity_trap(),
-                (
-                    "Forward guidance supplements asset purchases when a liquidity trap binds "
-                    "and the nominal interest rate is stuck near zero."
-                ),
-                _CHART_NOISE,
-            ],
-        )
-    )
+    for number, suffix in (
+        (1, "The Phillips Curve in Policy Debates"),
+        (2, "Zero Lower Bound Episodes"),
+        (3, "Measuring Labor Market Slack"),
+    ):
+        sections.append((f"20.{number} {suffix}", 2, [*_body_block(), _use_natural_rate()]))
+
     sections.append(
         (
             "Chapter 21 Fiscal Policy in the United States",
             1,
             [
-                _use_natural_rate(),
-                _use_multiplier_early(),
                 _use_automatic_stabilizers(),
-                _CHART_NOISE,
+                _use_primary_deficit(),
+                *_body_block(),
             ],
         )
     )
@@ -173,11 +191,101 @@ def macro_openstax_walkthrough():
             2,
             [
                 (
-                    "Empirical estimates of the fiscal multiplier vary with the output gap and "
-                    "the monetary policy reaction."
+                    "Empirical estimates of the fiscal multiplier vary with slack and the "
+                    "monetary policy reaction."
                 ),
-                _use_automatic_stabilizers(),
+                *_body_block(),
+            ],
+        )
+    )
+    sections.append(
+        (
+            "21.2 Automatic Stabilizers and Cyclical Balances",
+            2,
+            [_use_automatic_stabilizers(), _use_primary_deficit(), *_body_block()],
+        )
+    )
+
+    sections.append(
+        (
+            "Chapter 22 Money, Banking, and Financial Markets",
+            1,
+            [
+                _use_quantitative_easing_early(),
+                _use_sovereign_risk(),
+                *_body_block(),
+            ],
+        )
+    )
+    sections.append(
+        (
+            "22.1 Asset Purchases Before the Press Conference",
+            2,
+            [_use_quantitative_easing_early(), *_body_block()],
+        )
+    )
+    sections.append(
+        (
+            "22.2 Conventional Rate Cuts and the Zero Lower Bound",
+            2,
+            [
+                (
+                    "Once the policy rate hits the zero lower bound, officials debate which "
+                    "unconventional tools remain — the text delays a formal definition of "
+                    "large-scale asset purchases until a later edition."
+                ),
+                *_body_block(),
+            ],
+        )
+    )
+    sections.append(
+        (
+            "22.3 Balance Sheet Normalization",
+            2,
+            [_use_sovereign_risk(), _use_primary_deficit(), *_body_block()],
+        )
+    )
+
+    sections.append(
+        (
+            "Chapter 23 Open Economy Macroeconomics",
+            1,
+            [_use_sovereign_risk(), *_body_block(), _use_natural_rate()],
+        )
+    )
+    for number, suffix in (
+        (1, "Capital Mobility"),
+        (2, "Risk Spreads and Ratings"),
+        (3, "Review of External Accounts"),
+    ):
+        sections.append((f"23.{number} {suffix}", 2, [*_body_block(), _use_sovereign_risk()]))
+
+    sections.append(
+        (
+            "Chapter 24 Policy Synthesis and Review",
+            1,
+            [
                 _use_liquidity_trap(),
+                _use_automatic_stabilizers(),
+                _use_primary_deficit(),
+                _use_sovereign_risk(),
+                _CHART_NOISE,
+            ],
+        )
+    )
+    sections.append(("24.1 Exam-Style Checklist", 2, [*_body_block()]))
+    sections.append(
+        (
+            "24.2 Data Appendix Notes",
+            2,
+            [
+                _use_primary_deficit(),
+                _use_sovereign_risk(),
+                _def(
+                    "Quantitative easing",
+                    "large-scale central-bank purchases of securities when the policy rate "
+                    "is at the zero lower bound.",
+                ),
                 _CHART_NOISE,
             ],
         )
@@ -198,6 +306,7 @@ def write(directory: Path) -> None:
         page_numbers=True,
         chapter_page_breaks=True,
         outline=True,
+        two_columns=False,
     )
     (directory / "macro-openstax-walkthrough.pdf").write_bytes(build_pdf(source, options))
 
