@@ -1,0 +1,25 @@
+title = "Microeconomics"
+description = "Every back-reference points to a concept explained earlier."
+labelled_rules = ["UNRESOLVED_BACK_REFERENCE", "USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Demand"
+paragraphs = [
+  "A demand curve is defined as the relationship between the price of a good and the quantity buyers want.",
+  "Price elasticity is defined as the percentage change in quantity demanded divided by the percentage change in price.",
+]
+
+[[sections]]
+heading = "Chapter 2 Supply"
+paragraphs = [
+  "A supply curve is defined as the relationship between price and the quantity sellers offer.",
+  "As discussed earlier, a demand curve slopes downward, while a supply curve usually slopes upward.",
+]
+
+[[sections]]
+heading = "Chapter 3 Equilibrium"
+paragraphs = [
+  "Market equilibrium is defined as the price at which the demand curve and the supply curve intersect.",
+  "Recall that price elasticity measures responsiveness; it determines how a tax shifts market equilibrium.",
+  "As we saw in Chapter 2, sellers respond to higher prices.",
+]

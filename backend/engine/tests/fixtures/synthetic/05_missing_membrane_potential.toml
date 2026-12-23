@@ -1,0 +1,30 @@
+title = "Cell physiology"
+description = "Membrane potential is used throughout but never defined anywhere."
+labelled_rules = ["MISSING_EXPLANATION", "USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Cell membranes"
+paragraphs = [
+  "A phospholipid bilayer is defined as a double layer of lipid molecules that surrounds the cell.",
+  "Ion channels in the phospholipid bilayer let sodium and potassium cross. The membrane potential of a resting neuron is negative.",
+  "Changes in the membrane potential open more ion channels.",
+]
+
+[[sections]]
+heading = "Chapter 2 Signalling"
+paragraphs = [
+  "An action potential is defined as a rapid rise and fall of voltage across the membrane.",
+  "During an action potential the membrane potential becomes positive for about a millisecond.",
+  "Neurons restore the resting membrane potential with sodium pumps.",
+]
+
+[[sections]]
+heading = "Chapter 3 Synapses"
+paragraphs = [
+  "A synapse is a junction where one neuron passes a signal to another.",
+  "Neurotransmitters released at a synapse shift the membrane potential of the receiving cell, which may trigger an action potential.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"

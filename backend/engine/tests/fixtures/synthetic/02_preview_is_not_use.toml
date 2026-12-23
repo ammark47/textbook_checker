@@ -1,0 +1,26 @@
+title = "Thermodynamics overview"
+description = "Entropy is only previewed before its definition, which is acceptable writing."
+labelled_rules = ["USE_BEFORE_EXPLANATION", "UNRESOLVED_BACK_REFERENCE"]
+
+[[sections]]
+heading = "Chapter 1 Energy"
+paragraphs = [
+  "Internal energy is defined as the total kinetic and potential energy of the particles in a system.",
+  "Heat transfers internal energy between systems at different temperatures. In Chapter 3 we will introduce entropy, which measures how energy spreads out.",
+  "Work done on a gas also changes its internal energy.",
+]
+
+[[sections]]
+heading = "Chapter 2 The first law"
+paragraphs = [
+  "The first law states that the change in internal energy equals the heat added minus the work done by the system.",
+  "An isothermal process keeps the temperature constant, so the internal energy of an ideal gas does not change.",
+]
+
+[[sections]]
+heading = "Chapter 3 Entropy"
+paragraphs = [
+  "Entropy is defined as the heat exchanged reversibly divided by the absolute temperature.",
+  "In an isolated system entropy never decreases. Entropy explains why heat flows from hot to cold bodies.",
+  "Recall that internal energy depends only on the state of the system, and entropy shares that property.",
+]

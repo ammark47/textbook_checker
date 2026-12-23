@@ -1,0 +1,24 @@
+title = "Introductory genetics"
+description = "Allele is never defined in the running text but has a glossary entry, so it is explained."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Inheritance"
+paragraphs = [
+  "Each parent passes one allele of every gene to the offspring.",
+  "A dominant allele masks a recessive allele in the phenotype.",
+]
+
+[[sections]]
+heading = "Chapter 2 Populations"
+paragraphs = [
+  "Allele frequencies change over generations through genetic drift.",
+  "Natural selection favours an allele that improves survival.",
+]
+
+[[sections]]
+heading = "Glossary"
+paragraphs = [
+  "Allele: one of several alternative forms of a gene.",
+  "Genetic drift: random change in allele frequencies in a population.",
+]

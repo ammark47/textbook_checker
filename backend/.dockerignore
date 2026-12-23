@@ -1,0 +1,11 @@
+.venv
+.env
+var
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+htmlcov
+.coverage
+evaluation/real_world
+evaluation/reports

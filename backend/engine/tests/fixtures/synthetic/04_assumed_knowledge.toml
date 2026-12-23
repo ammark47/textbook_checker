@@ -1,0 +1,27 @@
+title = "Applied calculus"
+description = "The derivative is used early but declared as assumed knowledge, so it must not be flagged."
+labelled_rules = ["USE_BEFORE_EXPLANATION", "MISSING_EXPLANATION", "UNRESOLVED_BACK_REFERENCE"]
+
+[configuration]
+assumed_knowledge = ["derivatives"]
+
+[[sections]]
+heading = "Chapter 1 Rates"
+paragraphs = [
+  "The derivative of position gives the speed of a car. Recall that the derivative measures an instantaneous rate.",
+  "A marginal cost is defined as the derivative of total cost with respect to quantity.",
+]
+
+[[sections]]
+heading = "Chapter 2 Optimization"
+paragraphs = [
+  "A critical point is defined as a point where the derivative vanishes.",
+  "Every local maximum of a smooth function is a critical point. The marginal cost is zero at a critical point of the cost.",
+]
+
+[[sections]]
+heading = "Chapter 3 Limits"
+paragraphs = [
+  "The derivative is defined as the limit of difference quotients.",
+  "A limit describes the value a function approaches. Every critical point is found by setting the derivative to zero.",
+]

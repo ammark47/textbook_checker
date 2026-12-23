@@ -1,0 +1,21 @@
+title = "Plant physiology"
+description = "A bold term is a candidate, not a definition."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Leaves"
+paragraphs = [
+  "Leaves capture light. **Photosynthesis** stores that energy as sugar.",
+  "A leaf continues photosynthesis after sunrise. Photosynthesis slows in the dark.",
+]
+
+[[sections]]
+heading = "Chapter 2 Stems"
+paragraphs = [
+  "Sugars move through the stem. Photosynthesis in the leaf supplies those sugars.",
+  "Without photosynthesis the plant cannot replace stored sugar.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "photosynthesis"

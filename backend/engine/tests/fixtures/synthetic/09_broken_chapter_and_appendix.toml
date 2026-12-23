@@ -1,0 +1,36 @@
+title = "Organic chemistry"
+description = "References to Chapter 9 and Appendix C point nowhere; Chapter 2 resolves."
+labelled_rules = ["BROKEN_SECTION_REFERENCE"]
+
+[[sections]]
+heading = "Chapter 1 Bonding"
+level = 1
+paragraphs = [
+  "A covalent bond is defined as a pair of electrons shared between two atoms.",
+  "Reaction mechanisms are covered in Chapter 9. Bond energies are tabulated in Appendix C.",
+]
+
+[[sections]]
+heading = "Chapter 2 Hydrocarbons"
+level = 1
+paragraphs = [
+  "An alkane is defined as a hydrocarbon with only single covalent bonds.",
+  "Alkanes react slowly, as Chapter 2 explains below.",
+]
+
+[[sections]]
+heading = "Appendix A Units"
+level = 1
+paragraphs = [
+  "Energies are given in kilojoules per mole.",
+]
+
+[[expected_findings]]
+rule = "BROKEN_SECTION_REFERENCE"
+section = "1"
+note = "Chapter 9"
+
+[[expected_findings]]
+rule = "BROKEN_SECTION_REFERENCE"
+section = "1"
+note = "Appendix C"

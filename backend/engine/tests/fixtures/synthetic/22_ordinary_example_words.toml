@@ -1,0 +1,28 @@
+title = "Everyday quantities"
+description = "Ordinary example words are not missing technical explanations."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Measurement"
+paragraphs = [
+  "A chemist pours one gallon of solvent. The gallon mark is printed on the flask.",
+  "Each gallon equals four quarts in this laboratory. Students record the gallon used.",
+]
+
+[[sections]]
+heading = "Chapter 2 Solutions"
+paragraphs = [
+  "The solution volume is one gallon. A second gallon is prepared for the next class.",
+  "Membrane potential is never defined here. The membrane potential changes during the measurement.",
+]
+
+[[sections]]
+heading = "Chapter 3 Signals"
+paragraphs = [
+  "Neurons report a membrane potential. The membrane potential returns to its resting value.",
+  "A second recording shows the membrane potential again.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"

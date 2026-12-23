@@ -1,0 +1,35 @@
+title = "Introductory mechanics"
+description = "Every concept is defined before use and every reference resolves. No findings expected."
+
+[[sections]]
+heading = "Chapter 1 Kinematics"
+level = 1
+paragraphs = [
+  "Displacement is defined as the change in position of an object.",
+  "Velocity is defined as the rate of change of displacement. Velocity has both a magnitude and a direction.",
+]
+
+[[sections]]
+heading = "1.1 Acceleration"
+level = 2
+paragraphs = [
+  "Acceleration is defined as the rate of change of velocity.",
+  "Constant acceleration produces a velocity that grows linearly with time, and a displacement that grows quadratically.",
+]
+
+[[sections]]
+heading = "Chapter 2 Dynamics"
+level = 1
+paragraphs = [
+  "Momentum is defined as the product of mass and velocity.",
+  "As discussed in Section 1.1, acceleration describes how velocity changes. Newton's second law relates acceleration to the net force on an object.",
+  "Recall that velocity has a direction, so momentum has a direction too.",
+]
+
+[[sections]]
+heading = "2.1 Collisions"
+level = 2
+paragraphs = [
+  "In a collision the total momentum of the colliding objects is conserved.",
+  "Chapter 1 showed how displacement and velocity are measured; the same measurements let us check conservation of momentum.",
+]

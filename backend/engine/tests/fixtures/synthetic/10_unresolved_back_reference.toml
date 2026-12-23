@@ -1,0 +1,30 @@
+title = "Analytical mechanics"
+description = "The text asks the reader to recall the Lagrangian before it has been explained."
+labelled_rules = ["UNRESOLVED_BACK_REFERENCE"]
+
+[[sections]]
+heading = "Chapter 1 Generalized coordinates"
+paragraphs = [
+  "A generalized coordinate is defined as any parameter that specifies the configuration of a system.",
+  "Recall that the Lagrangian of a system depends on its generalized coordinates and their velocities.",
+  "A pendulum needs a single generalized coordinate, its angle.",
+]
+
+[[sections]]
+heading = "Chapter 2 Variational principles"
+paragraphs = [
+  "The action is defined as the time integral of a function of the motion.",
+  "Hamilton's principle says the true motion makes the action stationary.",
+]
+
+[[sections]]
+heading = "Chapter 3 Lagrangian mechanics"
+paragraphs = [
+  "The Lagrangian is defined as the kinetic energy minus the potential energy of the system.",
+  "The action is the time integral of the Lagrangian. Each generalized coordinate yields one equation of motion from the Lagrangian.",
+]
+
+[[expected_findings]]
+rule = "UNRESOLVED_BACK_REFERENCE"
+concept = "lagrangian"
+section = "1"

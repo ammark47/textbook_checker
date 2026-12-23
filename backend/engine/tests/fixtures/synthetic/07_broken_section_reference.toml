@@ -1,0 +1,30 @@
+title = "Probability basics"
+description = "A cross-reference points to Section 5.2, which does not exist."
+labelled_rules = ["BROKEN_SECTION_REFERENCE"]
+
+[[sections]]
+heading = "Chapter 1 Events"
+level = 1
+paragraphs = [
+  "A sample space is defined as the set of all possible outcomes of an experiment.",
+  "An event is a subset of the sample space. Independence of events is treated in Section 5.2.",
+]
+
+[[sections]]
+heading = "1.1 Probability measures"
+level = 2
+paragraphs = [
+  "A probability measure assigns a number between zero and one to each event.",
+]
+
+[[sections]]
+heading = "Chapter 2 Random variables"
+level = 1
+paragraphs = [
+  "A random variable is defined as a function from the sample space to the real numbers.",
+  "Section 1.1 introduced the probability measure that random variables inherit.",
+]
+
+[[expected_findings]]
+rule = "BROKEN_SECTION_REFERENCE"
+section = "1"

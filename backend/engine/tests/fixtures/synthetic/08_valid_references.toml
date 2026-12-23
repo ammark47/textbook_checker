@@ -1,0 +1,33 @@
+title = "Data structures"
+description = "Every chapter, section, and appendix reference resolves."
+labelled_rules = ["BROKEN_SECTION_REFERENCE"]
+
+[[sections]]
+heading = "Chapter 1 Arrays"
+level = 1
+paragraphs = [
+  "An array is defined as a contiguous block of memory holding elements of one type.",
+  "Chapter 2 builds linked lists from nodes instead. Section 2.1 compares both structures, and Appendix A lists their running times.",
+]
+
+[[sections]]
+heading = "Chapter 2 Linked lists"
+level = 1
+paragraphs = [
+  "A linked list is defined as a sequence of nodes where each node points to the next.",
+  "Unlike the arrays of Chapter 1, a linked list grows without copying.",
+]
+
+[[sections]]
+heading = "2.1 Comparison"
+level = 2
+paragraphs = [
+  "Arrays give constant-time indexing; a linked list gives constant-time insertion at the head. See §2.1 and Chapter II for details.",
+]
+
+[[sections]]
+heading = "Appendix A Running times"
+level = 1
+paragraphs = [
+  "Indexing an array takes constant time. Searching a linked list takes linear time.",
+]

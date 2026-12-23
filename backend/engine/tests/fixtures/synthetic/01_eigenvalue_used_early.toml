@@ -1,0 +1,32 @@
+title = "Linear algebra primer"
+description = "Eigenvalues are used in the first two chapters but only defined in chapter 3."
+labelled_rules = ["USE_BEFORE_EXPLANATION", "MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Linear maps"
+paragraphs = [
+  "A linear map is defined as a function between vector spaces that preserves addition and scalar multiplication.",
+  "Rotations and reflections are linear maps. The largest eigenvalue of a rotation tells us how much it stretches the plane.",
+  "Every linear map on the plane has at least one eigenvalue over the complex numbers.",
+]
+
+[[sections]]
+heading = "Chapter 2 Matrices"
+paragraphs = [
+  "A matrix is a rectangular array of numbers that represents a linear map once bases are chosen.",
+  "The trace of a matrix equals the sum of each eigenvalue counted with multiplicity.",
+  "Multiplying a matrix by a vector applies the linear map to that vector.",
+]
+
+[[sections]]
+heading = "Chapter 3 Spectral theory"
+paragraphs = [
+  "An eigenvalue is defined as a scalar by which a linear map stretches some nonzero vector, called an eigenvector.",
+  "Each eigenvalue of a matrix is a root of its characteristic polynomial.",
+  "The characteristic polynomial of a matrix has degree equal to the size of the matrix.",
+]
+
+[[expected_findings]]
+rule = "USE_BEFORE_EXPLANATION"
+concept = "eigenvalue"
+section = "1"

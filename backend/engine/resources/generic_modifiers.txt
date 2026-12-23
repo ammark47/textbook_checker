@@ -1,0 +1,65 @@
+# Leading modifiers that describe discourse or evaluation, not the concept itself.
+# They are stripped from the start of candidate terms: "the following theorem" -> "theorem",
+# "a practical application" -> "application". One lowercase word per line.
+#
+# Keep this list conservative: words that start real terms must not appear here
+# (e.g. natural selection, short circuit, initial velocity, simple harmonic motion,
+# general relativity, common denominator, real number).
+
+# Ordering and reference
+first
+second
+third
+last
+next
+previous
+following
+above
+below
+latter
+former
+earlier
+later
+# Quantity and identity
+same
+other
+many
+several
+various
+certain
+such
+given
+further
+additional
+own
+whole
+entire
+overall
+# Evaluation and emphasis
+possible
+good
+great
+little
+main
+particular
+specific
+important
+similar
+different
+new
+typical
+usual
+key
+major
+minor
+careful
+precise
+practical
+useful
+interesting
+clear
+obvious
+brief
+lasting
+everyday
+motivating

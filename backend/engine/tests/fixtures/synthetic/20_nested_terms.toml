@@ -1,0 +1,21 @@
+title = "Macroeconomic aggregates"
+description = "A nested multi-word term is scored on its own frequency and C-value."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Output"
+paragraphs = [
+  "National accounts report aggregate demand. Aggregate demand rises when spending rises.",
+  "The aggregate demand curve slopes down. Readers meet aggregate demand again.",
+]
+
+[[sections]]
+heading = "Chapter 2 Prices"
+paragraphs = [
+  "A higher price level reduces aggregate demand. The aggregate demand curve shifts when taxes change.",
+  "Policy makers watch aggregate demand and the aggregate demand curve.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "aggregate demand"

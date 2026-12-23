@@ -1,0 +1,47 @@
+title = "Introduction to astronomy"
+description = "Each chapter introduces a similar number of new ideas at a steady pace. No density outlier."
+labelled_rules = ["HIGH_CONCEPT_DENSITY"]
+
+[configuration]
+# Chapters here are miniatures of about 100 words; real chapters are far longer.
+density_min_section_words = 80
+
+[[sections]]
+heading = "Chapter 1 The Sun"
+paragraphs = [
+  "A star is defined as a ball of hot gas that produces light through nuclear fusion. The Sun is the nearest star. Nuclear fusion in its core turns hydrogen into helium and releases energy.",
+  "The energy from nuclear fusion travels outward for thousands of years before it leaves the surface of the Sun as sunlight. Sunlight then reaches the Earth in about eight minutes.",
+  "Dark sunspots appear where magnetic fields slow the flow of heat to the surface. The number of sunspots rises and falls over an eleven year cycle that astronomers have tracked for centuries.",
+]
+
+[[sections]]
+heading = "Chapter 2 Planets"
+paragraphs = [
+  "A planet is defined as a large body that orbits a star and has cleared its path of other objects. The Earth is a rocky planet, while Jupiter is a gas giant made mostly of hydrogen.",
+  "Every planet follows an elliptical orbit around the Sun. A planet moves faster when it is close to the Sun and slower when it is far away, a pattern described by the laws of Kepler.",
+  "Rocky planets have solid surfaces and thin atmospheres. A gas giant has no solid surface at all; its atmosphere simply becomes denser and hotter with depth until it turns into liquid.",
+]
+
+[[sections]]
+heading = "Chapter 3 Moons"
+paragraphs = [
+  "A moon is defined as a natural satellite that orbits a planet. The Earth has one moon, while Jupiter has dozens. Tidal forces from a moon raise tides in the oceans of its planet.",
+  "Our moon always shows the same face to the Earth because tidal forces slowed its spin long ago. This tidal locking is common among the moons of the solar system.",
+  "Some moons are larger than small planets. A few have thick atmospheres, and others hide liquid oceans under ice. Astronomers study these moons as possible homes for simple life.",
+]
+
+[[sections]]
+heading = "Chapter 4 Comets"
+paragraphs = [
+  "A comet is defined as an icy body that releases gas when it approaches the Sun. The gas and dust form a glowing coma and a long tail that always points away from the Sun.",
+  "Most comets come from a distant cloud of icy bodies far beyond the planets. A passing star can nudge a comet toward the Sun, and the comet then follows a long elliptical orbit.",
+  "Each pass near the Sun boils away some ice, so a comet slowly shrinks. Its dust spreads along its orbit, and when the Earth crosses that dust we see a meteor shower.",
+]
+
+[[sections]]
+heading = "Chapter 5 Galaxies"
+paragraphs = [
+  "A galaxy is defined as a huge system of stars, gas, and dust held together by gravity. The Sun belongs to the Milky Way, a spiral galaxy with hundreds of billions of stars.",
+  "Spiral galaxies have bright arms where new stars form. Elliptical galaxies are smooth and contain mostly old stars. Astronomers sort each galaxy by its shape.",
+  "Galaxies gather into clusters. Within a cluster, galaxies sometimes collide and merge over hundreds of millions of years, forming a larger galaxy with a new shape.",
+]

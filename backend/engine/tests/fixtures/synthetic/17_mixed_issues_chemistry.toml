@@ -1,0 +1,58 @@
+title = "General chemistry"
+description = """
+A realistic mix: the mole is used before it is defined, a reference points to a missing
+section, and electronegativity is used throughout without ever being explained.
+"""
+labelled_rules = [
+  "USE_BEFORE_EXPLANATION",
+  "MISSING_EXPLANATION",
+  "BROKEN_SECTION_REFERENCE",
+  "UNRESOLVED_BACK_REFERENCE",
+]
+
+[[sections]]
+heading = "Chapter 1 Atoms"
+level = 1
+paragraphs = [
+  "An atom is defined as the smallest unit of an element that keeps its chemical identity.",
+  "One mole of carbon atoms has a mass of twelve grams. Chemists weigh a mole of a substance rather than counting atoms.",
+  "Electronegativity increases across a period. Fluorine has the highest electronegativity of any element.",
+]
+
+[[sections]]
+heading = "1.1 Isotopes"
+level = 2
+paragraphs = [
+  "An isotope is defined as a form of an element with a different number of neutrons.",
+  "Isotopes of an element have nearly identical electronegativity. Section 1.4 tabulates isotope abundances.",
+]
+
+[[sections]]
+heading = "Chapter 2 Bonds"
+level = 1
+paragraphs = [
+  "A chemical bond is defined as an attraction that holds atoms together in a compound.",
+  "Differences in electronegativity make a chemical bond polar. As discussed in Section 1.1, isotopes do not change bonding.",
+]
+
+[[sections]]
+heading = "Chapter 3 Stoichiometry"
+level = 1
+paragraphs = [
+  "A mole is defined as the amount of substance containing Avogadro's number of particles.",
+  "Balanced equations relate the moles of reactants to the moles of products. The electronegativity of each atom does not affect these mole ratios.",
+]
+
+[[expected_findings]]
+rule = "USE_BEFORE_EXPLANATION"
+concept = "mole"
+section = "1"
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "electronegativity"
+
+[[expected_findings]]
+rule = "BROKEN_SECTION_REFERENCE"
+section = "1.1"
+note = "Section 1.4"

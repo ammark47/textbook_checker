@@ -1,0 +1,29 @@
+title = "Applied statistics"
+description = "The acronym ANOVA is used in chapter 1; analysis of variance is only defined in chapter 3."
+labelled_rules = ["USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Experiments"
+paragraphs = [
+  "A controlled experiment is defined as a study in which the researcher assigns treatments to subjects.",
+  "Researchers run an ANOVA to compare the treatment groups of a controlled experiment. An ANOVA tests whether all group means are equal.",
+]
+
+[[sections]]
+heading = "Chapter 2 Sampling"
+paragraphs = [
+  "A random sample is defined as a subset of the population in which each member has the same chance of selection.",
+  "A larger random sample gives more precise estimates.",
+]
+
+[[sections]]
+heading = "Chapter 3 Comparing groups"
+paragraphs = [
+  "Analysis of variance (ANOVA) is defined as a method that compares group means by partitioning the total variance.",
+  "ANOVA assumes each random sample is independent of the others.",
+]
+
+[[expected_findings]]
+rule = "USE_BEFORE_EXPLANATION"
+concept = "analysis of variance"
+section = "1"

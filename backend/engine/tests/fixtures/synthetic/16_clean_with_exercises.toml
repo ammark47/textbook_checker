@@ -1,0 +1,46 @@
+title = "Discrete mathematics"
+description = """
+Definitions come before use; exercises and examples only use defined terms; a preview
+mentions graphs before chapter 2. No findings expected for any rule.
+"""
+
+[[sections]]
+heading = "Chapter 1 Sets"
+level = 1
+paragraphs = [
+  "A set is defined as an unordered collection of distinct objects.",
+  "The union of two sets is defined as the set of elements in either set. The intersection of two sets is defined as the set of elements in both.",
+  "In the next chapter we will meet graphs, which are built from sets of vertices.",
+]
+
+[[sections]]
+heading = "Exercises"
+level = 2
+paragraphs = [
+  "Exercise 1.1 Compute the union and the intersection of the sets {1, 2} and {2, 3}.",
+  "Exercise 1.2 Show that the intersection of a set with itself is the same set.",
+]
+
+[[sections]]
+heading = "Chapter 2 Graphs"
+level = 1
+paragraphs = [
+  "A graph is defined as a set of vertices together with a set of edges joining pairs of vertices.",
+  "A path in a graph is defined as a sequence of vertices joined by edges. Recall that a set has no repeated elements, so the vertex set of a graph has no duplicates.",
+  "For example, a triangle graph has three vertices and three edges, and every pair of vertices is joined by a path.",
+]
+
+[[sections]]
+heading = "Exercises"
+level = 2
+paragraphs = [
+  "Exercise 2.1 Draw a graph with four vertices in which every path has length at most two.",
+  "Exercise 2.2 Using Section 2.1 notation, list every path of the triangle graph.",
+]
+
+[[sections]]
+heading = "2.1 Notation"
+level = 2
+paragraphs = [
+  "We write V for the vertex set of a graph and E for its set of edges.",
+]

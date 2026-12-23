@@ -1,0 +1,36 @@
+title = "Computer networks"
+description = """
+The packet is used early and only defined in chapter 3, but the author excluded it from
+analysis. Routing table is a real use before explanation and must still be reported.
+"""
+labelled_rules = ["USE_BEFORE_EXPLANATION"]
+
+[configuration]
+excluded_concepts = ["packet"]
+
+[[sections]]
+heading = "Chapter 1 Links"
+paragraphs = [
+  "A network link is defined as a physical or wireless connection between two devices.",
+  "Each packet crosses many network links. A router consults its routing table to choose the next link for a packet.",
+]
+
+[[sections]]
+heading = "Chapter 2 Addresses"
+paragraphs = [
+  "An IP address is defined as a numeric label that identifies a device on a network.",
+  "The routing table maps each IP address prefix to an outgoing network link.",
+]
+
+[[sections]]
+heading = "Chapter 3 Forwarding"
+paragraphs = [
+  "A packet is defined as a formatted unit of data carried by a network.",
+  "A routing table is defined as a list of destination prefixes and the next hops that reach them.",
+  "Routers forward each packet using the routing table and the IP address in its header.",
+]
+
+[[expected_findings]]
+rule = "USE_BEFORE_EXPLANATION"
+concept = "routing table"
+section = "1"

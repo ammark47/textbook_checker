@@ -1,0 +1,29 @@
+title = "Cell transport"
+description = "A definition may finish in the following sentence when the first sentence ends with an unfinished definitor."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Membranes"
+paragraphs = [
+  "Osmosis is defined as follows. Osmosis is the movement of water across a semipermeable membrane.",
+  "Cells rely on osmosis when the surrounding solution changes. Osmosis continues until the concentrations match.",
+]
+
+[[sections]]
+heading = "Chapter 2 Transport"
+paragraphs = [
+  "Active transport uses energy. Osmosis does not use energy.",
+  "Membrane proteins assist transport. Facilitated diffusion is never explained in this book.",
+  "Facilitated diffusion appears again. Facilitated diffusion moves solutes down a gradient.",
+]
+
+[[sections]]
+heading = "Chapter 3 Gradients"
+paragraphs = [
+  "A concentration gradient drives passive movement. Facilitated diffusion still follows that gradient.",
+  "Cells repeat facilitated diffusion whenever the gradient remains.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "facilitated diffusion"

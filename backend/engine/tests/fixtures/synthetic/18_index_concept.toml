@@ -1,0 +1,28 @@
+title = "Microeconomics index"
+description = "An index locator marks a term but does not explain it."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Markets"
+paragraphs = [
+  "Buyers and sellers meet in markets. The demand curve shifts when income changes.",
+  "A later diagram plots the demand curve again. Readers return to the demand curve.",
+]
+
+[[sections]]
+heading = "Chapter 2 Elasticity"
+paragraphs = [
+  "Elasticity compares percentage changes. The demand curve still appears in every example.",
+  "When the demand curve is steep, quantity changes little.",
+]
+
+[[sections]]
+heading = "Index"
+paragraphs = [
+  "demand curve 1, 4",
+  "elasticity 4",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "demand curve"

@@ -1,0 +1,87 @@
+name: textbook-checker
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.local
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: ${POSTGRES_DB:-textbook_checker}
+    POSTGRES_USER: ${POSTGRES_USER:-textbook_checker}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-textbook_checker}
+    DOCUMENT_STORAGE_ROOT: /data/documents
+  volumes:
+    # The API and the worker must see the same stored documents.
+    - documents:/data/documents
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-textbook_checker}
+      POSTGRES_USER: ${POSTGRES_USER:-textbook_checker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-textbook_checker}
+    ports:
+      # Published on 55432 by default to avoid clashing with natively installed PostgreSQL
+      # servers, which commonly occupy 5432/5433.
+      - "${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data in a versioned subdirectory of /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  worker:
+    <<: *app
+    # Recover runs interrupted by a previous worker before consuming new tasks.
+    command:
+      - sh
+      - -c
+      - "python manage.py recover_processing_jobs && exec python manage.py db_worker --no-reload"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "worker_healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  pgdata:
+  documents:

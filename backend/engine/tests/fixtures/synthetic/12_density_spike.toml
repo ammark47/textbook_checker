@@ -1,0 +1,62 @@
+title = "Introduction to ecology"
+description = """
+Five chapters introduce one or two ideas each and develop them slowly. Chapter 4 crams a dozen
+new technical terms into a similar amount of text.
+"""
+labelled_rules = ["HIGH_CONCEPT_DENSITY"]
+
+[configuration]
+# Chapters here are miniatures of about 100 words; real chapters are far longer.
+density_min_section_words = 80
+
+[[sections]]
+heading = "Chapter 1 Populations"
+paragraphs = [
+  "A population is defined as a group of organisms of one species living in the same area. Ecologists study how a population grows and shrinks over time. When food is plentiful a population grows quickly, and when food is scarce it shrinks.",
+  "Counting a population is harder than it sounds. Animals move, hide, and migrate, so ecologists count a sample of the population and estimate the rest. Repeated counts over many seasons reveal whether a population is stable.",
+  "A stable population neither grows nor shrinks for long. Births and deaths balance out. When births exceed deaths the population grows, and when deaths exceed births the population shrinks. Ecologists watch this balance closely because it tells them whether the population is healthy.",
+]
+
+[[sections]]
+heading = "Chapter 2 Growth"
+paragraphs = [
+  "Carrying capacity is defined as the largest population an environment can support indefinitely. A population that grows past its carrying capacity runs out of food and shrinks back. Over many years a population tends to settle near its carrying capacity.",
+  "The carrying capacity of a forest depends on rainfall, soil, and sunlight. A wet year raises the carrying capacity and a dry year lowers it. Because the weather changes, the carrying capacity changes too, and the population follows it with some delay.",
+  "Farmers and park rangers care about carrying capacity because overgrazing damages the land. Keeping a herd below the carrying capacity protects the grass for the following seasons, and the herd stays healthy as a result.",
+]
+
+[[sections]]
+heading = "Chapter 3 Predators"
+paragraphs = [
+  "A predator is defined as an animal that hunts and eats other animals. Wolves, hawks, and sharks are familiar examples. The number of predators depends on how many animals they can catch.",
+  "When prey is plentiful the predator population grows. More predators then catch more prey, so the prey becomes scarce. With less to eat, the predator population shrinks, and the prey recovers. This cycle can repeat for decades.",
+  "Removing a predator from a region often lets its prey multiply past the carrying capacity. The prey then damages the plants that it feeds on, which hurts many other animals as well. Reintroducing the predator can restore the balance over time.",
+]
+
+[[sections]]
+heading = "Chapter 4 Community structure"
+paragraphs = [
+  "A trophic level is defined as a position in a food web. Primary producers, herbivores, mesopredators, and apex predators occupy successive trophic levels. A keystone species stabilizes the food web, and an ecological niche describes the resources a species uses.",
+  "Interspecific competition limits species richness, while mutualism and commensalism create facilitation networks. Trophic cascades propagate through the food web when apex predators decline, shifting net primary productivity and nutrient cycling.",
+  "Biomass pyramids, energy pyramids, and ecological efficiency quantify transfers between trophic levels. Allochthonous inputs, detritivores, and decomposers close the nutrient cycling loop, and keystone species, ecological niches, and species richness together define community structure.",
+]
+
+[[sections]]
+heading = "Chapter 5 Migration"
+paragraphs = [
+  "Migration is defined as the seasonal movement of animals between regions. Many birds fly south in autumn and return in spring. They follow the same routes year after year.",
+  "Animals migrate to find food and to avoid harsh weather. A bird that stays north in winter may starve, while a bird that migrates finds insects and seeds in warmer places. The journey is dangerous, but it usually pays off.",
+  "Migration also affects the predators that follow the herds. When the herds leave, the predators must move with them or find other food. In this way migration shapes the population of many animals at once, season after season.",
+]
+
+[[sections]]
+heading = "Chapter 6 Seasons"
+paragraphs = [
+  "Hibernation is defined as a long winter sleep during which an animal saves energy. Bears, bats, and some rodents hibernate when food becomes scarce in the cold months.",
+  "During hibernation the heart slows and the body cools. The animal lives on fat stored during the summer and autumn. When spring returns, the animal wakes and searches for food again.",
+  "Hibernation and migration are two answers to the same problem: winter brings little food. Some animals migrate, some hibernate, and a few simply endure the cold and eat whatever they can find until the warm season comes back.",
+]
+
+[[expected_findings]]
+rule = "HIGH_CONCEPT_DENSITY"
+section = "4"

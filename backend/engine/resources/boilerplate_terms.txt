@@ -1,0 +1,120 @@
+# Terms that are textbook apparatus or discourse, never subject concepts.
+# One normalized term per line (lowercase, singular). Lines starting with "#" are comments.
+#
+# A leading "*" also rejects any candidate whose head (last word) is that term, e.g. "*example"
+# rejects "worked example". Only use "*" for heads that never end a real term: words such as
+# table, solution, unit, index, part, step, sort, or activity end many real terms
+# (routing table, buffer solution, processing unit, refractive index, real part, time step,
+# merge sort, enzyme activity), so they are exact matches only.
+
+# Navigation and apparatus (head match)
+*chapter
+*section
+*subsection
+*figure
+*fig
+*exercise
+*example
+*question
+*summary
+*introduction
+*appendix
+*lesson
+*student
+*author
+*textbook
+*paragraph
+*remark
+*hint
+*glossary
+*bibliography
+*preface
+# Discourse filler (head match)
+*thing
+*lot
+*fact
+*idea
+*aspect
+*reason
+*topic
+*today
+*tomorrow
+*yesterday
+# Exact matches only
+table
+page
+answer
+solution
+unit
+activity
+reader
+book
+text
+note
+way
+kind
+sort
+part
+end
+rest
+step
+detail
+course
+review
+objective
+goal
+outcome
+index
+reference
+contents
+following
+above
+below
+same
+other
+many
+several
+various
+certain
+case
+use
+result
+instance
+order
+form
+term
+concept
+definition
+notion
+level
+area
+number
+amount
+group
+type
+point
+line
+side
+time
+year
+day
+first
+second
+third
+last
+next
+new
+example problem
+key term
+key concept
+main idea
+learning objective
+learning outcome
+real world
+real life
+everyday life
+hand
+left
+right
+website
+video
