@@ -32,7 +32,7 @@ from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.explanations import definition_cue
 from engine.ingestion.schemas import BlockKind, SectionKind
 
-STRONG_SOURCES = frozenset({"glossary", "definition", "heading", "acronym", "index"})
+STRONG_SOURCES = frozenset({"glossary", "definition", "acronym", "index"})
 _ACRONYM_CONNECTORS = frozenset({"of", "and", "for", "in", "on", "to", "the"})
 
 _HYPHEN_TAG = "HYPH"
@@ -527,6 +527,12 @@ class _Collector:
         for first, last in candidate_spans(block, max_words, allow_names=True):
             source = None
             if kind == BlockKind.HEADING:
+                if is_name_span(block.tokens[first:last]) and rarest_word_zipf(
+                    join_words(term_words(block.tokens[first:last]))
+                ) >= self.config.familiar_term_zipf:
+                    # Section titles name places and institutions ("The United States ...");
+                    # they are not terminology unless the book defines them elsewhere.
+                    continue
                 source = "heading"
             elif definition_cue(block, first, last) is not None:
                 source = "definition"
