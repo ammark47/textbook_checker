@@ -2,9 +2,11 @@
 
 A candidate is diagnostic when the book marks it (glossary, definition, or an index entry that
 also appears in teaching text), or when it is a repeated multi-word term with sufficient
-C-value, or when it is a rare unigram repeated across teaching sections. Emphasis collects a
-candidate; it does not by itself make a diagnostic concept. General-English Zipf is a weak
-prior for unigrams only.
+C-value, or when it is a rare unigram repeated across teaching sections. Section headings
+collect candidates but do not bypass concept filters; proper-name spans (places and
+institutions) are skipped for frequency and termhood. Emphasis collects a candidate; it does
+not by itself make a diagnostic concept. General-English Zipf is a weak prior for unigrams
+and for multi-word phrases without an author signal.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from engine.analysis.annotation import AnnotatedDocument, Token
-from engine.analysis.concepts import rarest_word_zipf
+from engine.analysis.concepts import is_name_span, rarest_word_zipf
 from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.context import is_teaching_section
 from engine.ingestion.schemas import BlockKind
@@ -51,7 +53,9 @@ def _token_keys(token: Token) -> tuple[str, ...]:
     return (token.lower,)
 
 
-def sequence_count(tokens: Sequence[Token], words: Sequence[str]) -> int:
+def sequence_count(
+    tokens: Sequence[Token], words: Sequence[str], *, skip_name_spans: bool = False
+) -> int:
     """Count non-overlapping occurrences of a concept key in a token sequence."""
     if not words:
         return 0
@@ -68,6 +72,10 @@ def sequence_count(tokens: Sequence[Token], words: Sequence[str]) -> int:
                 matched = False
                 break
         if matched:
+            span = tokens[index : index + width]
+            if skip_name_spans and is_name_span(span):
+                index += 1
+                continue
             count += 1
             index += width
         else:
@@ -106,7 +114,7 @@ def measure_termhood(
         in_teaching = block.block.section_index in teaching
         example = block.block.kind == BlockKind.EXAMPLE
         for words in keys:
-            found = sequence_count(block.tokens, words)
+            found = sequence_count(block.tokens, words, skip_name_spans=True)
             if not found:
                 continue
             frequencies[words] += found
@@ -172,6 +180,8 @@ def _is_diagnostic(
         return False
     content = [word for word in words if word != "-"]
     if len(content) >= 2:
+        if not author and rarest_word_zipf(key) >= config.familiar_term_zipf:
+            return False
         return frequency >= config.minimum_concept_frequency and c_value >= config.min_term_c_value
     if teaching_sections < 2 or frequency < config.minimum_concept_frequency:
         return False
