@@ -52,6 +52,17 @@ def first_type(
             "copular_definition",
         ),
         (
+            "The World Trade Organization (WTO) is committed to lowering barriers to trade.",
+            OccurrenceType.DEFINITION,
+            "acronym_expansion",
+        ),
+        (
+            "The economy uses investment, I, and government borrowing, where the government "
+            "needs to borrow when spending exceeds revenue.",
+            OccurrenceType.DEFINITION,
+            "exemplifying_relative",
+        ),
+        (
             "Recall that we define nominal GDP as the market value of output.",
             OccurrenceType.DEFINITION,
             "definition_pattern",
@@ -66,6 +77,10 @@ def test_sentence_cues(
         concept_name = "consumption"
     elif "nominal GDP" in sentence:
         concept_name = "nominal gdp"
+    elif "WTO" in sentence:
+        concept_name = "wto"
+    elif "government borrowing" in sentence:
+        concept_name = "government borrowing"
     assert first_type(run_analysis, sentence, concept_name) == (expected_type, method)
 
 

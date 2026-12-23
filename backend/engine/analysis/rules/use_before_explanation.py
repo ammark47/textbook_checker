@@ -1,7 +1,7 @@
 from engine.analysis.context import AnalysisContext
 from engine.analysis.rules import clamp, severity_for
 from engine.analysis.rules.non_terminology import should_skip_terminology_finding
-from engine.analysis.schemas import USE_TYPES, Evidence, EvidenceBasis, Finding
+from engine.analysis.schemas import USE_TYPES, Evidence, EvidenceBasis, Finding, OccurrenceType
 
 # Uses this close to the explanation (same section) are ordinary writing, not a burden.
 _NEAR_WORDS = 100
@@ -26,6 +26,14 @@ class UseBeforeExplanationRule:
             if should_skip_terminology_finding(concept.canonical_name, concept.normalized_name):
                 continue
             explanation = occurrences[explanation_index]
+            # Same-section definitions are ordinary section openings; earlier mentions are not
+            # treated as use-before burden when the section itself introduces the term.
+            if (
+                occurrences[concept.first_occurrence].section_index
+                == explanation.section_index
+                and explanation.occurrence_type == OccurrenceType.DEFINITION
+            ):
+                continue
             early = [
                 occurrences[i]
                 for i in context.occurrences_by_concept[concept.index]

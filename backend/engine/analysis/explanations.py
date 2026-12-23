@@ -39,6 +39,11 @@ _BY_FRAME = re.compile(r"\bby\s+(?:(?:an?|the)\s+)?$", re.IGNORECASE)
 _SENTENCE_START = re.compile(r"^\s*(?:(?:an?|the)\s+)?$", re.IGNORECASE)
 # "Vector: a quantity with ..." or "Vector - a quantity ..." at the start of a block.
 _TERM_COLON = re.compile(r"^\s*(?::|\s[-\u2013\u2014]\s)")
+# Long form (ACRONYM) or (ACRONYM) with the expansion immediately before the parenthesis.
+_PAREN_ACRONYM = re.compile(r"^\s*\(([A-Z][A-Z0-9]{1,7}s?)\)\s*")
+# Navigli-style gloss: the term is unpacked in the same sentence ("..., where ...").
+_EXEMPLIFYING_RELATIVE = re.compile(r"^\s*,\s*(?:where|which|when)\b", re.IGNORECASE)
+_EXEMPLIFYING_TERM_FRAME = re.compile(r"(?:[:,]|\b(?:and|or)\s*)$", re.IGNORECASE)
 _HEADING_SKIP = frozenset(
     {"chapter", "unit", "part", "section", "appendix", "lesson", "module", "subsection"}
 )
@@ -252,6 +257,12 @@ def definition_cue(block: AnnotatedBlock, first: int, last: int) -> Classificati
     renamed_object = bool(_WE_CALL.search(before)) and bool(
         following and following[0].lower().strip(".,;:") in _PREPOSITIONS
     )
+    parenthetical = _parenthetical_acronym_cue(block, first, last)
+    if parenthetical is not None:
+        return parenthetical
+    exemplifying = _exemplifying_relative_cue(block, first, last, before, after)
+    if exemplifying is not None:
+        return exemplifying
     if (
         not hypothetical
         and not question
@@ -291,6 +302,69 @@ def definition_cue(block: AnnotatedBlock, first: int, last: int) -> Classificati
 def _definiens_present(after: str) -> bool:
     words = [word for word in after.split() if any(character.isalpha() for character in word)]
     return len(words) >= 2
+
+
+def _parenthetical_acronym_cue(
+    block: AnnotatedBlock, first: int, last: int
+) -> Classification | None:
+    """Treat ``Long Form (ACRONYM)`` and in-parens first mentions as definitions."""
+    from engine.analysis.concepts import (  # noqa: PLC0415
+        _abbreviates,
+        _acronym_expansion,
+        _is_acronym,
+    )
+
+    tokens = block.tokens
+    if not _defines_complete_term(block, last):
+        return None
+    start, end = tokens[first].start, tokens[last - 1].end
+    sentence = tokens[first].sentence
+    _sentence_start, sentence_end = block.sentence_span(sentence)
+    after = block.text[end:sentence_end]
+
+    paren_acronym = _PAREN_ACRONYM.match(after)
+    if paren_acronym is not None:
+        letters = paren_acronym.group(1).removesuffix("s").lower()
+        term_words = [
+            token.lower
+            for token in tokens[first:last]
+            if any(character.isalpha() for character in token.text)
+        ]
+        if term_words and _abbreviates(letters, term_words):
+            return Classification(
+                OccurrenceType.DEFINITION, "acronym_expansion", DEFINITION_SCORE
+            )
+
+    if (
+        first > 0
+        and tokens[first - 1].text == "("
+        and last < len(tokens)
+        and tokens[last].text == ")"
+        and _is_acronym(tokens[first])
+        and _acronym_expansion(block, first - 1, 8) is not None
+    ):
+        return Classification(
+            OccurrenceType.DEFINITION, "acronym_expansion", DEFINITION_SCORE
+        )
+
+    return None
+
+
+def _exemplifying_relative_cue(
+    block: AnnotatedBlock, first: int, last: int, before: str, after: str
+) -> Classification | None:
+    """A term followed by a same-sentence ``where``/``which`` gloss is being introduced."""
+    if not _EXEMPLIFYING_RELATIVE.match(after) or not _definiens_present(after):
+        return None
+    if not _defines_complete_term(block, last):
+        return None
+    if not (_SENTENCE_START.match(before) or _EXEMPLIFYING_TERM_FRAME.search(before)):
+        return None
+    if _HYPOTHETICAL.search(before):
+        return None
+    return Classification(
+        OccurrenceType.DEFINITION, "exemplifying_relative", COPULAR_DEFINITION_SCORE
+    )
 
 
 def _following_gloss(block: AnnotatedBlock, sentence: int) -> bool:
