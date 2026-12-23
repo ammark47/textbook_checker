@@ -1,0 +1,16 @@
+# Normalized phrases that describe graphs or axes, not course terminology.
+# One phrase per line (lowercase).
+
+horizontal line
+vertical line
+horizontal axis
+vertical axis
+lower quantity
+higher quantity
+greater quantity
+smaller quantity
+leftward shift
+rightward shift
+upward shift
+downward shift
+introductory graph

@@ -158,6 +158,8 @@ def test_familiar_general_english_compounds_and_chart_phrases() -> None:
     assert is_familiar_general_english("tradeoff", config)
     assert is_familiar_general_english("horizontal axis", config)
     assert is_familiar_general_english("vertical axis", config)
+    assert is_familiar_general_english("horizontal line", config)
+    assert is_familiar_general_english("lower quantity", config)
     assert not is_familiar_general_english("membrane potential", config)
     assert not is_familiar_general_english("aggregate demand", config)
     assert not is_familiar_general_english("eigenvalue", config)

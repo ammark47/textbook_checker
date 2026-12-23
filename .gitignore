@@ -15,6 +15,8 @@ backend/.env
 
 # Local data
 backend/var/
+!backend/var/samples/
+!backend/var/samples/**
 backend/evaluation/real_world/
 backend/evaluation/reports/
 
