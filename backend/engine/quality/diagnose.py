@@ -97,9 +97,13 @@ def _heading_echo(name: str, section: dict[str, Any] | None) -> bool:
         return False
     name_l = name.lower()
     heading_l = heading.lower()
+    normalized = _normalized_key(name)
     if name_l == heading_l:
         return True
     tokens = name_l.split()
+    if len(tokens) >= 2 and rarest_word_zipf(normalized) < 4.0:
+        # Multi-word macro phrases that share a section title are still vocabulary.
+        return False
     return len(tokens) >= 2 and all(token in heading_l for token in tokens)
 
 

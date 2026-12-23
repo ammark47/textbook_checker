@@ -116,6 +116,11 @@ def _spurious_term_heads() -> frozenset[str]:
 
 
 @functools.cache
+def _familiar_chart_phrases() -> frozenset[str]:
+    return frozenset(_resource_lines("familiar_chart_phrases.txt"))
+
+
+@functools.cache
 def _boilerplate() -> tuple[frozenset[str], frozenset[str]]:
     exact: set[str] = set()
     heads: set[str] = set()
@@ -174,6 +179,9 @@ def is_familiar_general_english(key: str, config: AnalysisConfiguration) -> bool
     Balanced multi-word phrases such as "horizontal axis" use ordinary chart language rather
     than a rare technical head noun.
     """
+    normalized = join_words(key.lower().split())
+    if normalized in _familiar_chart_phrases():
+        return True
     words = _content_words(key)
     if not words:
         return True

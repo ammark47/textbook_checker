@@ -1,5 +1,6 @@
 from engine.analysis.context import AnalysisContext
 from engine.analysis.rules import clamp, severity_for
+from engine.analysis.rules.non_terminology import should_skip_terminology_finding
 from engine.analysis.schemas import USE_TYPES, Evidence, EvidenceBasis, Finding
 
 # Uses this close to the explanation (same section) are ordinary writing, not a burden.
@@ -21,6 +22,8 @@ class UseBeforeExplanationRule:
         for concept in context.concepts:
             explanation_index = concept.first_explanation
             if concept.is_assumed or explanation_index is None or not concept.diagnostic:
+                continue
+            if should_skip_terminology_finding(concept.canonical_name, concept.normalized_name):
                 continue
             explanation = occurrences[explanation_index]
             early = [

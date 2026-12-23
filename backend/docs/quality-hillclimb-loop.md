@@ -1,6 +1,6 @@
 # Analysis quality hillclimb (coordinator)
 
-Short reference for rerunning the **proxy** quality loop after engine or sample changes. This validates labelled fixtures and bundled macro-style PDFs; it does **not** replace analyzing a full OpenStax macro PDF locally.
+Short reference for rerunning the quality loop after engine or sample changes. This validates labelled fixtures, synthetic macro PDFs, and—when present—the full OpenStax book at `var/samples/openstax-principles-of-macroeconomics-3e.pdf` (see repository `README.md` and `scripts/fetch_openstax_macro_pdf.py`).
 
 ## Prerequisites
 
@@ -45,9 +45,20 @@ Artifacts:
 | `var/diagnosis/*.diagnosis.json` | Top missing / use-before diagnose rows |
 | `var/quality-check.json` | Gate pass/fail summary |
 
-### Custom PDF or DOCX (local OpenStax validation)
+### Bundled full OpenStax macro book
 
-Not part of automated gates until you add expectations.
+Fetch once from the repo root: `python scripts/fetch_openstax_macro_pdf.py` (CC BY 4.0, Git LFS).
+
+```bash
+uv run python -m engine analyze var/samples/openstax-principles-of-macroeconomics-3e.pdf \
+  --output var/analysis/openstax-principles-of-macroeconomics-3e.pdf.analysis.json
+```
+
+Included in `quality-check --analyze-samples` and `hillclimb` when the PDF exists under `var/samples/`.
+
+Expectations: `openstax-principles-of-macroeconomics-3e.pdf.analysis` in `quality_sample_expectations.json`.
+
+### Custom PDF or DOCX
 
 ```bash
 uv run python -m engine analyze /path/to/openstax-macro-chapter.pdf \
@@ -79,6 +90,7 @@ Bundled samples analyzed by default:
 
 - `benchmark-book.pdf` — throughput; top missing usually empty by design
 - `macro-borrower-excerpt.pdf`, `macro-chart-phrases.pdf`, `macro-openstax-walkthrough.pdf`
+- `samples/openstax-principles-of-macroeconomics-3e.pdf` when present (full textbook, Git LFS)
 
 ## When to change expectations
 
@@ -86,4 +98,4 @@ After editing sample generators under `engine/tests/fixtures/samples/`, update `
 
 ## Hillclimb outcome (Dec 2025)
 
-Proxy walkthrough rated **10/10** for in-repo material; **full OpenStax PDF** validation is intentionally **local**. See Project store `internal/hillclimb-scorecard.md` for iteration history.
+Synthetic proxy walkthrough rated **10/10** for in-repo material; the **full OpenStax PDF** is gated when bundled. See Project store `internal/hillclimb-scorecard.md` for iteration history.

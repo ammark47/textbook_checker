@@ -127,3 +127,5 @@ left
 right
 website
 video
+bushel
+peso

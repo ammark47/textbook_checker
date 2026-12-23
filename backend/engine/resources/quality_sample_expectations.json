@@ -40,7 +40,12 @@
       "household budget",
       "undefined shorthand",
       "sovereign risk premia",
-      "legislator"
+      "legislator",
+      "horizontal line",
+      "lower quantity",
+      "bushel",
+      "peso",
+      "bureau of economic"
     ],
     "min_use_before_explanation_in_top": 3,
     "required_use_before_concepts": [
@@ -48,11 +53,50 @@
       "current account",
       "quantitative easing"
     ],
-    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"],
+    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state", "european union"],
     "missing_rank_pairs": [
       ["primary deficit", "external imbalance"],
       ["sovereign risk", "deflation expectation"],
       ["liquidity trap", "deflation expectation"]
+    ]
+  },
+  "openstax-principles-of-macroeconomics-3e.pdf.analysis": {
+    "max_high_severity_missing_rows_in_top": 0,
+    "min_missing_explanation_in_top": 10,
+    "required_missing_concepts": [
+      "aggregate supply curve",
+      "inflation rate",
+      "marginal propensity"
+    ],
+    "forbidden_missing_substrings": [
+      "tradeoff",
+      "horizontal axis",
+      "vertical axis",
+      "united state",
+      "introductory graph",
+      "horizontal line",
+      "lower quantity",
+      "higher quantity",
+      "bushel",
+      "peso",
+      "bureau of economic",
+      "european union",
+      "openstax",
+      "global economy"
+    ],
+    "min_use_before_explanation_in_top": 5,
+    "required_use_before_concepts": [
+      "aggregate demand",
+      "real gdp",
+      "gross domestic product"
+    ],
+    "forbidden_use_before_substrings": [
+      "tradeoff",
+      "horizontal axis",
+      "united state",
+      "european union",
+      "global economy",
+      "north america"
     ]
   }
 }

@@ -15,6 +15,15 @@ from engine.quality.diagnose import diagnose_report
 from engine.quality.gates import QualityGates, check_gates
 
 
+_OPENSTAX_MACRO_SAMPLE = "openstax-principles-of-macroeconomics-3e.pdf"
+
+
+def openstax_macro_pdf_path(var_dir: Path) -> Path | None:
+    """Bundled full OpenStax macro book when present under ``var_dir/samples/``."""
+    path = var_dir / "samples" / _OPENSTAX_MACRO_SAMPLE
+    return path if path.is_file() else None
+
+
 def ensure_sample_sources(var_dir: Path, *, generate_benchmark: bool = True) -> list[Path]:
     """Return PDF/DOCX paths under ``var_dir``, generating bundled samples when missing."""
     var_dir.mkdir(parents=True, exist_ok=True)
@@ -41,6 +50,9 @@ def ensure_sample_sources(var_dir: Path, *, generate_benchmark: bool = True) -> 
         var_dir / "macro-chart-phrases.pdf",
         var_dir / "macro-openstax-walkthrough.pdf",
     ]
+    openstax = openstax_macro_pdf_path(var_dir)
+    if openstax is not None:
+        candidates.append(openstax)
     return [path for path in candidates if path.is_file()]
 
 

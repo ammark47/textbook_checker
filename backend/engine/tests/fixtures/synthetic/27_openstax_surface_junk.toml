@@ -1,0 +1,46 @@
+title = "OpenStax-style surface junk"
+description = "Chart phrases, example units, and geographic boilerplate must not surface as findings."
+labelled_rules = ["MISSING_EXPLANATION", "USE_BEFORE_EXPLANATION"]
+
+[[sections]]
+heading = "European Union"
+paragraphs = [
+  "The European Union trades with partners worldwide. The European Union appears in chapter openers.",
+  "Policy in the European Union shifts aggregate demand across the region.",
+  "The European Union headline is apparatus, not a macro concept.",
+]
+
+[[sections]]
+heading = "Chapter 2 Graph reading"
+paragraphs = [
+  "Students draw a horizontal line across the introductory graph at the equilibrium price.",
+  "A lower quantity appears at the new intersection after the shock.",
+  "Bushel prices illustrate agricultural supply in the example market.",
+  "Mexican peso movements appear in the trade chapter vignette.",
+]
+
+[[sections]]
+heading = "Chapter 3 Bureau headings"
+paragraphs = [
+  "Data from Bureau of Economic Analysis shapes GDP accounting.",
+  "The truncated heading Bureau of Economic never defines a standalone term.",
+]
+
+[[sections]]
+heading = "Chapter 4 Signals"
+paragraphs = [
+  "Membrane potential is never defined in this chapter. The membrane potential shifts with ion flow.",
+  "The membrane potential returns toward rest between action potentials.",
+  "Each neuron reports a membrane potential when instructors connect biology to macro models.",
+]
+
+[[sections]]
+heading = "Chapter 5 Applications"
+paragraphs = [
+  "A second membrane potential example appears in the review notes. The membrane potential remains the same technical placeholder across sections.",
+  "Students compare exports and imports without revisiting the membrane potential definition.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"
