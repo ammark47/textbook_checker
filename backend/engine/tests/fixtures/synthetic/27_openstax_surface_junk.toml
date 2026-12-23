@@ -15,8 +15,13 @@ heading = "Chapter 2 Graph reading"
 paragraphs = [
   "Students draw a horizontal line across the introductory graph at the equilibrium price.",
   "A lower quantity appears at the new intersection after the shock.",
+  "The original equilibrium and output level labels mark the introductory graph.",
+  "High inflation and low inflation scenarios shift the output level along the curve.",
   "Bushel prices illustrate agricultural supply in the example market.",
   "Mexican peso movements appear in the trade chapter vignette.",
+  "Foreign investors and financial investors appear in vignettes but are not defined terms.",
+  "A statistician prepares tables while inflow and fluctuation language fills the narrative.",
+  "Demander behavior in examples should not become glossary entries.",
 ]
 
 [[sections]]

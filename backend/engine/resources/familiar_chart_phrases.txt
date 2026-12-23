@@ -14,3 +14,10 @@ rightward shift
 upward shift
 downward shift
 introductory graph
+output level
+original equilibrium
+high inflation
+low inflation
+high unemployment
+higher unemployment
+equilibrium point
