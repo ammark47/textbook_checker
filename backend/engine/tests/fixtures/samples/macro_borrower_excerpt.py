@@ -1,0 +1,49 @@
+"""Minimal macro-economics-style excerpt for sample analysis quality gates.
+
+Build with::
+
+    uv run python -m engine.tests.fixtures.samples.macro_borrower_excerpt var/
+
+Content mirrors geographic-heading false-positive scenarios (United States chapter
+openers) without bundling a full OpenStax PDF.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from engine.tests.fixtures.builders import PdfOptions, book, build_docx, build_pdf
+
+_FILLER = (
+    "The United States trades with many partners. Borrowing from abroad can finance "
+    "investment in the United States. Federal spending and tax policy affect aggregate demand."
+)
+
+
+def macro_borrower_excerpt():
+    return book(
+        ("The United States as a Global Borrower", 1, [_FILLER, _FILLER]),
+        ("United States in the Global Economy", 1, [_FILLER, _FILLER]),
+        ("Fiscal Policy in the United States", 1, [_FILLER, _FILLER]),
+        title="Macro excerpt (synthetic)",
+    )
+
+
+def write(directory: Path) -> None:
+    source = macro_borrower_excerpt()
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "macro-borrower-excerpt.docx").write_bytes(build_docx(source))
+    options = PdfOptions(running_header=source.title, page_numbers=False)
+    (directory / "macro-borrower-excerpt.pdf").write_bytes(build_pdf(source, options))
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = argv if argv is not None else sys.argv[1:]
+    target = Path(args[0] if args else "var")
+    write(target)
+    sys.stdout.write(f"Wrote macro-borrower-excerpt.pdf and .docx to {target}\n")
+
+
+if __name__ == "__main__":
+    main()

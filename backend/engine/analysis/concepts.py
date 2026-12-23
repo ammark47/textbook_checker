@@ -527,9 +527,11 @@ class _Collector:
         for first, last in candidate_spans(block, max_words, allow_names=True):
             source = None
             if kind == BlockKind.HEADING:
-                if is_name_span(block.tokens[first:last]) and rarest_word_zipf(
-                    join_words(term_words(block.tokens[first:last]))
-                ) >= self.config.familiar_term_zipf:
+                if (
+                    is_name_span(block.tokens[first:last])
+                    and rarest_word_zipf(join_words(term_words(block.tokens[first:last])))
+                    >= self.config.familiar_term_zipf
+                ):
                     # Section titles name places and institutions ("The United States ...");
                     # they are not terminology unless the book defines them elsewhere.
                     continue

@@ -1,15 +1,25 @@
 """Satisfaction gates for automated analysis-quality loops.
 
-These thresholds are intentionally conservative on *sample* reports (bundled books or
-synthetic benchmark output). Fixture evaluation is scored separately: recall on labelled
-synthetic books must stay at 1.0; precision FP counts are informational only.
+Threshold reference (override via ``QualityGates`` / CLI flags):
 
-Coordinator loop (see ``python -m engine quality-check --help``):
-
-1. ``micro.recall == 1.0`` on ``engine evaluate`` (labelled fixtures).
-2. No denylisted concept names among the top-N ``MISSING_EXPLANATION`` findings.
-3. At most ``max_high_severity_missing_top_n`` HIGH-severity missing-explanation flags
-   among those same top-N rows (flags come from ``engine diagnose`` heuristics).
++------------------------------+---------+------------------------------------------+
+| Gate                         | Default | Meaning                                  |
++------------------------------+---------+------------------------------------------+
+| fixture_micro_recall         | 1.0     | Labelled synthetic fixtures: no false   |
+|                              |         | negatives on any scored rule.            |
+| fixture_missing_explanation_ | 1.0     | Same for MISSING_EXPLANATION only.       |
+| recall                       |         |                                          |
+| fixture_missing_explanation_ | 0       | No tolerated false positives on         |
+| false_positives              |         | MISSING_EXPLANATION in fixtures.         |
+| sample_*_denylist_top_       | 0       | Denylist substring hits in top-N missing |
+| missing                      |         | rows (geographic/publisher boilerplate). |
+| sample_*_suspect_top_missing | 0       | Top-N rows with denylist, proper-name,   |
+|                              |         | or heading-echo diagnose patterns.       |
+| sample_*_high_severity_flags | 2       | HIGH severity rows that still match any  |
+| _top_missing                 |         | diagnose pattern (likely false positives).|
+| sample_*_benchmark_topic_    | 0       | Top-N rows whose concept ends with the   |
+| filler_suffix                |         | benchmark filler artifact `` reward``.    |
++------------------------------+---------+------------------------------------------+
 """
 
 from __future__ import annotations
@@ -31,7 +41,11 @@ class QualityGates:
     # Sample / walkthrough JSON: inspect ranked MISSING_EXPLANATION only.
     missing_explanation_top_n: int = 20
     max_denylist_hits_in_top_missing: int = 0
+    max_suspect_patterns_in_top_missing: int = 0
     max_high_severity_flags_in_top_missing: int = 2
+    max_missing_explanation_false_positives: int = 0
+    max_benchmark_topic_filler_in_top_missing: int = 0
+    benchmark_topic_filler_suffix: str = " reward"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -39,7 +53,13 @@ class QualityGates:
             "require_missing_explanation_recall": self.require_missing_explanation_recall,
             "missing_explanation_top_n": self.missing_explanation_top_n,
             "max_denylist_hits_in_top_missing": self.max_denylist_hits_in_top_missing,
+            "max_suspect_patterns_in_top_missing": self.max_suspect_patterns_in_top_missing,
             "max_high_severity_flags_in_top_missing": self.max_high_severity_flags_in_top_missing,
+            "max_missing_explanation_false_positives": self.max_missing_explanation_false_positives,
+            "max_benchmark_topic_filler_in_top_missing": (
+                self.max_benchmark_topic_filler_in_top_missing
+            ),
+            "benchmark_topic_filler_suffix": self.benchmark_topic_filler_suffix,
         }
 
 
@@ -113,6 +133,17 @@ def check_gates(
                     expected=f">= {gates.require_missing_explanation_recall}",
                 )
             )
+            me_fp = int(rule.get("false_positives", 0))
+            ok_fp = me_fp <= gates.max_missing_explanation_false_positives
+            checks.append(
+                GateCheck(
+                    name="fixture_missing_explanation_false_positives",
+                    status="pass" if ok_fp else "fail",
+                    detail="Tolerated MISSING_EXPLANATION false positives on labelled fixtures.",
+                    measured=me_fp,
+                    expected=f"<= {gates.max_missing_explanation_false_positives}",
+                )
+            )
 
     for diagnosis in diagnoses:
         label = diagnosis.get("label") or diagnosis.get("source") or "sample"
@@ -129,6 +160,31 @@ def check_gates(
                 ),
                 measured=deny,
                 expected=f"<= {gates.max_denylist_hits_in_top_missing}",
+            )
+        )
+        suspect = int(sample.get("suspect_pattern_hits", 0))
+        ok_suspect = suspect <= gates.max_suspect_patterns_in_top_missing
+        checks.append(
+            GateCheck(
+                name=f"{label}_suspect_top_missing",
+                status="pass" if ok_suspect else "fail",
+                detail=(
+                    f"Obvious false-positive patterns in top {gates.missing_explanation_top_n} "
+                    "MISSING_EXPLANATION rows (denylist, proper name, heading echo)."
+                ),
+                measured=suspect,
+                expected=f"<= {gates.max_suspect_patterns_in_top_missing}",
+            )
+        )
+        filler_hits = int(sample.get("benchmark_topic_filler_hits", 0))
+        ok_filler = filler_hits <= gates.max_benchmark_topic_filler_in_top_missing
+        checks.append(
+            GateCheck(
+                name=f"{label}_benchmark_topic_filler_top_missing",
+                status="pass" if ok_filler else "fail",
+                detail="Benchmark template filler concepts in top MISSING_EXPLANATION.",
+                measured=filler_hits,
+                expected=f"<= {gates.max_benchmark_topic_filler_in_top_missing}",
             )
         )
         high_flags = int(sample.get("high_severity_flags", 0))

@@ -27,8 +27,10 @@ _MULTI_CAP_WORDS = re.compile(r"^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$")
 
 @cache
 def _denylist_substrings() -> tuple[str, ...]:
-    text = resources.files("engine.resources").joinpath("quality_denylist_patterns.txt").read_text(
-        encoding="utf-8"
+    text = (
+        resources.files("engine.resources")
+        .joinpath("quality_denylist_patterns.txt")
+        .read_text(encoding="utf-8")
     )
     return tuple(
         line.strip().lower()
@@ -111,9 +113,7 @@ def _flag_patterns(
         if zipf >= min(diagnostic_zipf, missing_unigram_zipf):
             flags.append(("common_unigram", f"zipf={zipf:.2f}"))
 
-    if finding.get("rule") == "MISSING_EXPLANATION" and _heading_echo(
-        name, finding.get("section")
-    ):
+    if finding.get("rule") == "MISSING_EXPLANATION" and _heading_echo(name, finding.get("section")):
         flags.append(("heading_echo", (finding.get("section") or {}).get("heading", "")))
 
     return tuple(flags)
@@ -202,13 +202,22 @@ def diagnose_report(
     top_missing = missing[:missing_explanation_top_n]
 
     denylist_hits = 0
+    suspect_pattern_hits = 0
+    benchmark_topic_filler_hits = 0
     high_severity_flags = 0
+    _suspect_kinds = frozenset({"denylist_pattern", "proper_name_phrase", "heading_echo"})
     top_rows: list[dict[str, Any]] = []
     for finding in top_missing:
         patterns = _flag_patterns(finding, config=config)
-        has_deny = any(kind == "denylist_pattern" for kind, _ in patterns)
+        pattern_kinds = {kind for kind, _ in patterns}
+        has_deny = "denylist_pattern" in pattern_kinds
         if has_deny:
             denylist_hits += 1
+        if pattern_kinds & _suspect_kinds:
+            suspect_pattern_hits += 1
+        concept_name = (_concept_name(finding) or "").lower()
+        if concept_name.endswith(" reward"):
+            benchmark_topic_filler_hits += 1
         is_high = str(finding.get("severity")) == Severity.HIGH.value and bool(patterns)
         if is_high:
             high_severity_flags += 1
@@ -245,6 +254,8 @@ def diagnose_report(
         "missing_explanation_top": {
             "limit": missing_explanation_top_n,
             "denylist_hits": denylist_hits,
+            "suspect_pattern_hits": suspect_pattern_hits,
+            "benchmark_topic_filler_hits": benchmark_topic_filler_hits,
             "high_severity_flags": high_severity_flags,
             "rows": top_rows,
         },

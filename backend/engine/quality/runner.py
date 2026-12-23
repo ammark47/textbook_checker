@@ -15,12 +15,28 @@ from engine.quality.diagnose import diagnose_report
 from engine.quality.gates import QualityGates, check_gates
 
 
-def default_sample_paths(var_dir: Path) -> list[Path]:
+def ensure_sample_sources(var_dir: Path, *, generate_benchmark: bool = True) -> list[Path]:
+    """Return PDF/DOCX paths under ``var_dir``, generating bundled samples when missing."""
+    var_dir.mkdir(parents=True, exist_ok=True)
+    if generate_benchmark and not (var_dir / "benchmark-book.pdf").is_file():
+        from engine.tests.fixtures.benchmark_book import main as build_benchmark  # noqa: PLC0415
+
+        build_benchmark(var_dir)
+    if not (var_dir / "macro-borrower-excerpt.pdf").is_file():
+        from engine.tests.fixtures.samples.macro_borrower_excerpt import (  # noqa: PLC0415
+            write as write_macro_excerpt,
+        )
+
+        write_macro_excerpt(var_dir)
     candidates = [
         var_dir / "benchmark-book.pdf",
-        var_dir / "benchmark-book.docx",
+        var_dir / "macro-borrower-excerpt.pdf",
     ]
     return [path for path in candidates if path.is_file()]
+
+
+def default_sample_paths(var_dir: Path) -> list[Path]:
+    return ensure_sample_sources(var_dir, generate_benchmark=False)
 
 
 def write_sample_reports(

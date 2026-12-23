@@ -3,9 +3,14 @@ from pathlib import Path
 
 import pytest
 
+from engine.analysis.configuration import AnalysisConfiguration
+from engine.analysis.pipeline import analyze
+from engine.analysis.report import result_to_dict
 from engine.cli import EXIT_OK, main
+from engine.ingestion.pipeline import ingest
 from engine.quality.diagnose import diagnose_report
 from engine.quality.gates import QualityGates, check_gates
+from engine.tests.fixtures.samples.macro_borrower_excerpt import write as write_macro_excerpt
 
 
 def _minimal_report(*findings: dict) -> dict:
@@ -40,11 +45,7 @@ def test_diagnose_flags_proper_name_and_denylist() -> None:
         },
     )
     diagnosis = diagnose_report(report, label="unit")
-    kinds = {
-        pattern["kind"]
-        for item in diagnosis["flags"]
-        for pattern in item["patterns"]
-    }
+    kinds = {pattern["kind"] for item in diagnosis["flags"] for pattern in item["patterns"]}
     assert "denylist_pattern" in kinds
     assert "proper_name_phrase" in kinds
     assert diagnosis["missing_explanation_top"]["denylist_hits"] == 1
@@ -54,6 +55,15 @@ def test_gates_fail_on_low_recall() -> None:
     evaluation = {
         "micro": {"recall": 0.95},
         "per_rule": {"MISSING_EXPLANATION": {"recall": 0.9}},
+    }
+    report = check_gates(evaluation=evaluation, diagnoses=[], gates=QualityGates())
+    assert not report.passed
+
+
+def test_gates_fail_on_missing_explanation_false_positives() -> None:
+    evaluation = {
+        "micro": {"recall": 1.0},
+        "per_rule": {"MISSING_EXPLANATION": {"recall": 1.0, "false_positives": 1}},
     }
     report = check_gates(evaluation=evaluation, diagnoses=[], gates=QualityGates())
     assert not report.passed
@@ -79,6 +89,18 @@ def test_gates_pass_with_fixture_recall_and_clean_samples() -> None:
     )
     report = check_gates(evaluation=evaluation, diagnoses=[diagnosis], gates=QualityGates())
     assert report.passed
+
+
+@pytest.mark.slow
+def test_macro_borrower_sample_has_no_united_states_missing_explanation(tmp_path: Path) -> None:
+    var_dir = tmp_path / "var"
+    write_macro_excerpt(var_dir)
+
+    with (var_dir / "macro-borrower-excerpt.pdf").open("rb") as stream:
+        document = ingest(stream)
+    report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
+    missing = [f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"]
+    assert not any("United States" in (f.get("title") or "") for f in missing)
 
 
 @pytest.mark.slow

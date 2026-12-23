@@ -1,3 +1,7 @@
+import re
+from functools import cache
+from importlib import resources
+
 from engine.analysis.context import AnalysisContext
 from engine.analysis.rules import clamp, severity_for
 from engine.analysis.schemas import (
@@ -7,6 +11,29 @@ from engine.analysis.schemas import (
     ExplanationStatus,
     Finding,
 )
+
+_PROPER_NAME_PHRASE = re.compile(r"^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$")
+
+
+@cache
+def _quality_denylist_substrings() -> tuple[str, ...]:
+    text = (
+        resources.files("engine.resources")
+        .joinpath("quality_denylist_patterns.txt")
+        .read_text(encoding="utf-8")
+    )
+    return tuple(
+        line.strip().lower()
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    )
+
+
+def _skip_as_non_terminology(concept_name: str, normalized_name: str) -> bool:
+    if _PROPER_NAME_PHRASE.match(concept_name.strip()):
+        return True
+    normalized = normalized_name.lower()
+    return any(substring in normalized for substring in _quality_denylist_substrings())
 
 
 class MissingExplanationRule:
@@ -23,6 +50,10 @@ class MissingExplanationRule:
             if concept.explanation_status != ExplanationStatus.UNEXPLAINED:
                 continue
             if not concept.diagnostic:
+                continue
+            if _skip_as_non_terminology(concept.canonical_name, concept.normalized_name):
+                continue
+            if concept.index in context.definiens_introduced:
                 continue
             uses = [
                 occurrences[i]

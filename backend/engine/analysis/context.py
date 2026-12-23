@@ -39,6 +39,7 @@ class AnalysisContext:
     occurrences: tuple[Occurrence, ...]
     relations: RelationIndex
     prerequisites: tuple[Dependency, ...]
+    definiens_introduced: frozenset[int] = frozenset()
 
     @property
     def sections(self) -> tuple[SectionNode, ...]:

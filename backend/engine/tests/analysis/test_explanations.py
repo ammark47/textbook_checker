@@ -233,6 +233,22 @@ def test_index_locator_is_not_an_explanation(run_analysis: Analyzer) -> None:
     assert concept(result, "eigenvalue").explanation_status == ExplanationStatus.UNEXPLAINED
 
 
+def test_definiens_terms_inside_a_definition_are_explained(run_analysis: Analyzer) -> None:
+    _, result = run_analysis(
+        (
+            "Chapter 2 Graphs",
+            1,
+            [
+                "A graph is defined as a set of vertices together with edges joining pairs "
+                "of vertices.",
+                "Every vertex in the graph lies on at least one path.",
+            ],
+        ),
+    )
+
+    assert not any(finding.rule == "MISSING_EXPLANATION" for finding in result.findings)
+
+
 def test_exercise_sections_classify_as_exercise(run_analysis: Analyzer) -> None:
     _, result = run_analysis(
         ("Chapter 1 Spectra", 1, ["An eigenvalue is defined as a scale factor.", FILLER]),

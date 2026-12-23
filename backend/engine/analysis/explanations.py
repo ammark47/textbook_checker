@@ -6,6 +6,8 @@ back-reference cues are observed phrases.
 """
 
 import re
+from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from engine.analysis.annotation import AnnotatedBlock
@@ -89,6 +91,7 @@ DEFINITION_SCORE = 0.85
 COPULAR_DEFINITION_SCORE = 0.6
 TERM_COLON_SCORE = 0.75
 HEADING_EXPLANATION_SCORE = 0.5
+_DEFINIENS_METHODS = frozenset({"definition_pattern", "copular_definition", "term_colon"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -394,6 +397,55 @@ def promote_cross_sentence_definitions(
                     evidence_score=DEFINITION_SCORE,
                 )
     return promoted
+
+
+def _sentence_for_char(block: AnnotatedBlock, char_offset: int) -> int:
+    for token in block.tokens:
+        if token.end > char_offset:
+            return token.sentence
+    return block.tokens[-1].sentence if block.tokens else 0
+
+
+def concepts_introduced_in_definiens(
+    blocks: tuple[AnnotatedBlock, ...] | list[AnnotatedBlock],
+    occurrences: Sequence[Occurrence],
+) -> frozenset[int]:
+    """Concept indices that appear inside another concept's defining sentence complement."""
+    blocks_by_pos = {block.block.position: block for block in blocks}
+    by_block: dict[int, list[Occurrence]] = defaultdict(list)
+    for occurrence in occurrences:
+        by_block[occurrence.block_position].append(occurrence)
+
+    introduced: set[int] = set()
+    for block_pos, block_occurrences in by_block.items():
+        block = blocks_by_pos.get(block_pos)
+        if block is None:
+            continue
+        definitions = [
+            occurrence
+            for occurrence in block_occurrences
+            if occurrence.occurrence_type == OccurrenceType.DEFINITION
+            and occurrence.detection_method in _DEFINIENS_METHODS
+        ]
+        for definition in definitions:
+            sentence = _sentence_for_char(block, definition.start)
+            _sentence_start, sentence_end = block.sentence_span(sentence)
+            definiens_start = definition.end
+            if definiens_start >= sentence_end:
+                continue
+            for other in block_occurrences:
+                if other.concept == definition.concept:
+                    continue
+                if other.occurrence_type not in {
+                    OccurrenceType.MENTION,
+                    OccurrenceType.EXAMPLE,
+                    OccurrenceType.EXERCISE,
+                }:
+                    continue
+                if other.start < definiens_start or other.end > sentence_end:
+                    continue
+                introduced.add(other.concept)
+    return frozenset(introduced)
 
 
 def demote_undeveloped_headings(

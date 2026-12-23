@@ -215,7 +215,7 @@ def cmd_diagnose(args: argparse.Namespace) -> int:
 def cmd_quality_check(args: argparse.Namespace) -> int:
     from engine.quality.gates import QualityGates  # noqa: PLC0415
     from engine.quality.runner import (  # noqa: PLC0415
-        default_sample_paths,
+        ensure_sample_sources,
         run_quality_loop,
         write_sample_reports,
     )
@@ -228,12 +228,10 @@ def cmd_quality_check(args: argparse.Namespace) -> int:
     var_dir = args.var_dir
     sample_paths = list(args.samples or [])
     if args.analyze_samples:
-        sample_paths = sample_paths or default_sample_paths(var_dir)
-        if not sample_paths and args.generate_benchmark:
-            from engine.tests.fixtures.benchmark_book import main as build_benchmark  # noqa: PLC0415
-
-            build_benchmark(var_dir)
-            sample_paths = default_sample_paths(var_dir)
+        if not sample_paths:
+            sample_paths = ensure_sample_sources(
+                var_dir, generate_benchmark=args.generate_benchmark
+            )
         if sample_paths:
             config = _load_configuration(args.config)
             written = write_sample_reports(sample_paths, var_dir / "analysis", config=config)
@@ -242,9 +240,7 @@ def cmd_quality_check(args: argparse.Namespace) -> int:
             sample_paths = written
     elif not sample_paths:
         sample_paths = [
-            path
-            for path in (var_dir / "analysis").glob("*.analysis.json")
-            if path.is_file()
+            path for path in (var_dir / "analysis").glob("*.analysis.json") if path.is_file()
         ]
 
     evaluation_path = args.evaluate_output or (var_dir / "evaluate.json")
