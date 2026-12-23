@@ -20,6 +20,40 @@ _CHART_NOISE = (
     "between benefits and costs. The United States often appears as the example economy."
 )
 
+_FILLER_THEMES = (
+    "open-economy accounting",
+    "central-bank communications",
+    "fiscal consolidation",
+    "labor-market adjustment",
+    "global supply chains",
+)
+
+
+def _macro_filler(theme: str) -> str:
+    """Deterministic macro-style filler without benchmark ``… connects …`` phrasing."""
+    sentences = [
+        f"Section reviews return to {theme} when linking national income to the rest of the world.",
+        f"Data releases tied to {theme} often move bond markets before the next policy meeting.",
+        f"Students compare {theme} with material from the prior chapter in discussion sections.",
+        f"Instructors use {theme} as the bridge between accounting identities and policy debates.",
+        f"Policy briefs reference {theme} when output moves away from potential.",
+        f"Historical case studies involving {theme} appear alongside contemporary news excerpts.",
+    ]
+    return " ".join(sentences)
+
+
+def _glossary_section() -> tuple[str, int, list[str]]:
+    return (
+        "Key Terms",
+        1,
+        [
+            "Aggregate demand: total spending on goods and services at a given price level.",
+            "Current account: the sum of net exports, net primary income, and net secondary income.",
+            "Fiscal multiplier: the ratio of a change in real GDP to the government spending impulse.",
+            "Monetary policy: actions by a central bank to manage interest rates and the money supply.",
+        ],
+    )
+
 _LEARNING_OBJECTIVE = (
     "By the end of this section you should relate national accounts data to open-economy "
     "debates using the vocabulary introduced above."
@@ -87,13 +121,16 @@ def _use_sovereign_risk() -> str:
     )
 
 
-def _body_block() -> list[str]:
+def _body_block(extra_theme: str | None = None) -> list[str]:
+    theme = extra_theme or _FILLER_THEMES[0]
     return [
         _LEARNING_OBJECTIVE,
+        _macro_filler(theme),
         _use_liquidity_trap(),
         _use_automatic_stabilizers(),
         _use_primary_deficit(),
         _use_sovereign_risk(),
+        _macro_filler(theme),
         _CHART_NOISE,
     ]
 
@@ -200,7 +237,7 @@ def macro_openstax_walkthrough():
     )
     sections.append(
         (
-            "21.2 Automatic Stabilizers and Cyclical Balances",
+            "21.2 Cyclical Balances and Built-In Rules",
             2,
             [_use_automatic_stabilizers(), _use_primary_deficit(), *_body_block()],
         )
@@ -290,6 +327,7 @@ def macro_openstax_walkthrough():
             ],
         )
     )
+    sections.append(_glossary_section())
 
     return book(
         *sections,
@@ -306,7 +344,7 @@ def write(directory: Path) -> None:
         page_numbers=True,
         chapter_page_breaks=True,
         outline=True,
-        two_columns=False,
+        two_columns=True,
     )
     (directory / "macro-openstax-walkthrough.pdf").write_bytes(build_pdf(source, options))
 

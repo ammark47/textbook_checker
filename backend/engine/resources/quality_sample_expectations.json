@@ -48,6 +48,11 @@
       "current account",
       "quantitative easing"
     ],
-    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"]
+    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"],
+    "missing_rank_pairs": [
+      ["primary deficit", "external imbalance"],
+      ["sovereign risk", "deflation expectation"],
+      ["liquidity trap", "deflation expectation"]
+    ]
   }
 }
