@@ -6,6 +6,7 @@ Works without Django, a database, or network access.
 import argparse
 import json
 import logging
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -297,6 +298,37 @@ def cmd_quality_check(args: argparse.Namespace) -> int:
     return EXIT_OK if passed else EXIT_QUALITY
 
 
+def cmd_hillclimb(args: argparse.Namespace) -> int:
+    """Single coordinator iteration: test, evaluate, quality-check with bundled samples."""
+    backend = Path(__file__).resolve().parents[1]
+    steps: list[tuple[str, list[str]]] = [
+        ("pytest", ["uv", "run", "pytest", "engine/tests", "-q"]),
+        ("evaluate", ["uv", "run", "python", "-m", "engine", "evaluate"]),
+        (
+            "quality-check",
+            [
+                "uv",
+                "run",
+                "python",
+                "-m",
+                "engine",
+                "quality-check",
+                "--var-dir",
+                str(args.var_dir),
+                "--generate-benchmark",
+                "--analyze-samples",
+            ],
+        ),
+    ]
+    for label, command in steps:
+        if args.verbose:
+            sys.stderr.write(f"hillclimb: {label}\n")
+        result = subprocess.run(command, cwd=backend, check=False)  # noqa: S603
+        if result.returncode != 0:
+            return result.returncode if label != "quality-check" else EXIT_QUALITY
+    return EXIT_OK
+
+
 def cmd_benchmark(args: argparse.Namespace) -> int:
     from engine.benchmark import run_benchmark  # noqa: PLC0415
 
@@ -407,6 +439,18 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     quality.add_argument("--max-denylist-hits", type=int, default=0)
     quality.add_argument("--max-high-flags", type=int, default=2)
     quality.set_defaults(handler=cmd_quality_check)
+
+    hillclimb = commands.add_parser(
+        "hillclimb",
+        help="Run pytest, evaluate, and quality-check (one hillclimb iteration).",
+    )
+    hillclimb.add_argument(
+        "--var-dir",
+        type=Path,
+        default=Path("var"),
+        help="Directory for quality-check artifacts.",
+    )
+    hillclimb.set_defaults(handler=cmd_hillclimb)
     return parser
 
 

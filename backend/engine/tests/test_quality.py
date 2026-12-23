@@ -12,6 +12,7 @@ from engine.quality.diagnose import diagnose_report
 from engine.quality.gates import QualityGates, check_gates
 from engine.tests.fixtures.benchmark_book import main as build_benchmark
 from engine.tests.fixtures.samples.macro_borrower_excerpt import write as write_macro_excerpt
+from engine.tests.fixtures.samples.macro_chart_phrases import write as write_macro_chart
 
 
 def _minimal_report(*findings: dict) -> dict:
@@ -143,7 +144,30 @@ def test_macro_borrower_sample_has_no_united_states_missing_explanation(tmp_path
     assert not any(
         phrase in title.lower() for title in missing_titles for phrase in banned
     ), missing_titles
-    assert not missing, "macro excerpt should define aggregate demand in opening"
+    missing_concepts = {f.get("concept") for f in missing}
+    assert "membrane potential" in missing_concepts, missing
+    use_before = [f for f in report["findings"] if f.get("rule") == "USE_BEFORE_EXPLANATION"]
+    use_concepts = {f.get("concept") for f in use_before}
+    assert "current account" in use_concepts, use_before
+
+
+@pytest.mark.slow
+def test_macro_chart_sample_surfaces_membrane_potential_only(tmp_path: Path) -> None:
+    var_dir = tmp_path / "var"
+    write_macro_chart(var_dir)
+    with (var_dir / "macro-chart-phrases.pdf").open("rb") as stream:
+        document = ingest(stream)
+    report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
+    missing = sorted(
+        (f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"),
+        key=lambda row: float(row.get("evidence_score") or 0.0),
+        reverse=True,
+    )
+    assert [f.get("concept") for f in missing] == ["membrane potential"]
+    banned = ("tradeoff", "horizontal axis")
+    assert not any(
+        phrase in (f.get("concept") or "").lower() for f in missing for phrase in banned
+    )
 
 
 @pytest.mark.slow

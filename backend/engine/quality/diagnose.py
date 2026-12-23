@@ -191,11 +191,75 @@ class FlaggedFinding:
         }
 
 
+def _ranked_rule_findings(
+    findings: list[dict[str, Any]],
+    rule: str,
+    *,
+    limit: int,
+    config: dict[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Build top rows and aggregate counts for one rule's ranked findings."""
+    subset = [f for f in findings if f.get("rule") == rule]
+    subset.sort(key=lambda f: float(f.get("evidence_score") or 0.0), reverse=True)
+    top = subset[:limit]
+
+    denylist_hits = 0
+    suspect_pattern_hits = 0
+    benchmark_topic_filler_hits = 0
+    curriculum_topic_hits = 0
+    high_severity_rows = 0
+    high_severity_flags = 0
+    _suspect_kinds = frozenset(
+        {"denylist_pattern", "proper_name_phrase", "heading_echo", "familiar_general_english"}
+    )
+    if rule == "USE_BEFORE_EXPLANATION":
+        _suspect_kinds = frozenset(
+            {"denylist_pattern", "proper_name_phrase", "heading_echo"}
+        )
+    top_rows: list[dict[str, Any]] = []
+    for finding in top:
+        patterns = _flag_patterns(finding, config=config)
+        pattern_kinds = {kind for kind, _ in patterns}
+        if "denylist_pattern" in pattern_kinds:
+            denylist_hits += 1
+        if pattern_kinds & _suspect_kinds:
+            suspect_pattern_hits += 1
+        concept_name = (_concept_name(finding) or "").lower()
+        if concept_name.endswith(" reward"):
+            benchmark_topic_filler_hits += 1
+        if concept_name in _benchmark_curriculum_topics():
+            curriculum_topic_hits += 1
+        if str(finding.get("severity")) == Severity.HIGH.value:
+            high_severity_rows += 1
+        if str(finding.get("severity")) == Severity.HIGH.value and bool(patterns):
+            high_severity_flags += 1
+        top_rows.append(
+            {
+                "concept": _concept_name(finding),
+                "severity": finding.get("severity"),
+                "evidence_score": finding.get("evidence_score"),
+                "patterns": [kind for kind, _ in patterns],
+                "section": (finding.get("section") or {}).get("heading"),
+            }
+        )
+
+    counts = {
+        "denylist_hits": denylist_hits,
+        "suspect_pattern_hits": suspect_pattern_hits,
+        "benchmark_topic_filler_hits": benchmark_topic_filler_hits,
+        "curriculum_topic_hits": curriculum_topic_hits,
+        "high_severity_missing_rows": high_severity_rows,
+        "high_severity_flags": high_severity_flags,
+    }
+    return top_rows, counts
+
+
 def diagnose_report(
     report: dict[str, Any],
     *,
     label: str | None = None,
     missing_explanation_top_n: int = 20,
+    use_before_explanation_top_n: int = 15,
 ) -> dict[str, Any]:
     """Return a machine-readable diagnosis for one analysis JSON document."""
     findings = list(report.get("findings") or [])
@@ -227,47 +291,18 @@ def diagnose_report(
             )
         )
 
-    missing = [f for f in findings if f.get("rule") == "MISSING_EXPLANATION"]
-    missing.sort(key=lambda f: float(f.get("evidence_score") or 0.0), reverse=True)
-    top_missing = missing[:missing_explanation_top_n]
-
-    denylist_hits = 0
-    suspect_pattern_hits = 0
-    benchmark_topic_filler_hits = 0
-    curriculum_topic_hits = 0
-    high_severity_missing_rows = 0
-    high_severity_flags = 0
-    _suspect_kinds = frozenset(
-        {"denylist_pattern", "proper_name_phrase", "heading_echo", "familiar_general_english"}
+    top_rows, missing_counts = _ranked_rule_findings(
+        findings,
+        "MISSING_EXPLANATION",
+        limit=missing_explanation_top_n,
+        config=config,
     )
-    top_rows: list[dict[str, Any]] = []
-    for finding in top_missing:
-        patterns = _flag_patterns(finding, config=config)
-        pattern_kinds = {kind for kind, _ in patterns}
-        has_deny = "denylist_pattern" in pattern_kinds
-        if has_deny:
-            denylist_hits += 1
-        if pattern_kinds & _suspect_kinds:
-            suspect_pattern_hits += 1
-        concept_name = (_concept_name(finding) or "").lower()
-        if concept_name.endswith(" reward"):
-            benchmark_topic_filler_hits += 1
-        if concept_name in _benchmark_curriculum_topics():
-            curriculum_topic_hits += 1
-        if str(finding.get("severity")) == Severity.HIGH.value:
-            high_severity_missing_rows += 1
-        is_high = str(finding.get("severity")) == Severity.HIGH.value and bool(patterns)
-        if is_high:
-            high_severity_flags += 1
-        top_rows.append(
-            {
-                "concept": _concept_name(finding),
-                "severity": finding.get("severity"),
-                "evidence_score": finding.get("evidence_score"),
-                "patterns": [kind for kind, _ in patterns],
-                "section": (finding.get("section") or {}).get("heading"),
-            }
-        )
+    use_rows, use_counts = _ranked_rule_findings(
+        findings,
+        "USE_BEFORE_EXPLANATION",
+        limit=use_before_explanation_top_n,
+        config=config,
+    )
 
     offenders = sorted(
         flagged,
@@ -291,13 +326,13 @@ def diagnose_report(
         },
         "missing_explanation_top": {
             "limit": missing_explanation_top_n,
-            "denylist_hits": denylist_hits,
-            "suspect_pattern_hits": suspect_pattern_hits,
-            "benchmark_topic_filler_hits": benchmark_topic_filler_hits,
-            "curriculum_topic_hits": curriculum_topic_hits,
-            "high_severity_missing_rows": high_severity_missing_rows,
-            "high_severity_flags": high_severity_flags,
+            **missing_counts,
             "rows": top_rows,
+        },
+        "use_before_explanation_top": {
+            "limit": use_before_explanation_top_n,
+            **use_counts,
+            "rows": use_rows,
         },
         "top_offenders": [item.to_dict() for item in offenders],
         "flags": [item.to_dict() for item in flagged],

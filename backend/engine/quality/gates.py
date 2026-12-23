@@ -32,6 +32,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from engine.quality.expectations import check_sample_expectations
+
 GateStatus = Literal["pass", "fail"]
 
 
@@ -233,6 +235,33 @@ def check_gates(
                 expected=f"<= {gates.max_high_severity_flags_in_top_missing}",
             )
         )
+
+        use_sample = diagnosis.get("use_before_explanation_top", {})
+        use_suspect = int(use_sample.get("suspect_pattern_hits", 0))
+        ok_use_suspect = use_suspect <= gates.max_suspect_patterns_in_top_missing
+        checks.append(
+            GateCheck(
+                name=f"{label}_suspect_top_use_before",
+                status="pass" if ok_use_suspect else "fail",
+                detail=(
+                    "Obvious false-positive patterns in top USE_BEFORE_EXPLANATION rows "
+                    "(denylist, proper name, heading echo, familiar English)."
+                ),
+                measured=use_suspect,
+                expected=f"<= {gates.max_suspect_patterns_in_top_missing}",
+            )
+        )
+
+        for gate_name, ok, detail, measured, expected in check_sample_expectations(diagnosis):
+            checks.append(
+                GateCheck(
+                    name=gate_name,
+                    status="pass" if ok else "fail",
+                    detail=detail,
+                    measured=measured,
+                    expected=expected,
+                )
+            )
 
     passed = all(check.status == "pass" for check in checks)
     return GateReport(passed=passed, checks=checks)
