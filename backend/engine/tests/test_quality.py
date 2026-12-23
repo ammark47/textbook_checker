@@ -26,6 +26,23 @@ def _minimal_report(*findings: dict) -> dict:
     }
 
 
+def test_diagnose_flags_familiar_general_english_phrases() -> None:
+    report = _minimal_report(
+        {
+            "rule": "MISSING_EXPLANATION",
+            "severity": "HIGH",
+            "evidence_score": 0.9,
+            "title": "\u201chorizontal axis\u201d is never explained",
+            "concept": "horizontal axis",
+            "section": {"heading": "Graphs"},
+        },
+    )
+    diagnosis = diagnose_report(report, label="unit")
+    kinds = {pattern["kind"] for item in diagnosis["flags"] for pattern in item["patterns"]}
+    assert "familiar_general_english" in kinds
+    assert diagnosis["missing_explanation_top"]["suspect_pattern_hits"] == 1
+
+
 def test_diagnose_flags_proper_name_and_denylist() -> None:
     report = _minimal_report(
         {
@@ -121,6 +138,11 @@ def test_macro_borrower_sample_has_no_united_states_missing_explanation(tmp_path
     report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
     missing = [f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"]
     assert not any("United States" in (f.get("title") or "") for f in missing)
+    missing_titles = [f.get("title") or "" for f in missing]
+    banned = ("tradeoff", "horizontal axis")
+    assert not any(
+        phrase in title.lower() for title in missing_titles for phrase in banned
+    ), missing_titles
     assert not missing, "macro excerpt should define aggregate demand in opening"
 
 

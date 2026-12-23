@@ -69,6 +69,28 @@ def test_geographic_place_phrases_from_headings_are_not_diagnostic(
     )
 
 
+def test_macro_chart_phrases_and_tradeoffs_are_not_diagnostic(run_analysis: Analyzer) -> None:
+    body = (
+        "Every choice involves a tradeoff between benefits and costs. "
+        "Students read the tradeoff on the horizontal axis of the supply and demand graph."
+    )
+    _, result = run_analysis(
+        ("Chapter 1 Overview", 1, [body, body]),
+        ("Chapter 2 Models", 1, [body, body]),
+        ("Chapter 3 Policy", 1, [body, body]),
+    )
+
+    assert not concept(result, "tradeoff").diagnostic
+    assert not concept(result, "horizontal axis").diagnostic
+    assert not any(
+        finding.rule == "MISSING_EXPLANATION"
+        and any(
+            phrase in finding.title.lower() for phrase in ("tradeoff", "horizontal axis")
+        )
+        for finding in result.findings
+    )
+
+
 def test_heading_sourced_technical_terms_stay_diagnostic(run_analysis: Analyzer) -> None:
     _, result = run_analysis(
         ("From a Model with Two Eigenvalues and One Matrix", 1, []),

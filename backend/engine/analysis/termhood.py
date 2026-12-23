@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from engine.analysis.annotation import AnnotatedDocument, Token
-from engine.analysis.concepts import is_name_span, rarest_word_zipf
+from engine.analysis.concepts import is_familiar_general_english, is_name_span, rarest_word_zipf
 from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.context import is_teaching_section
 from engine.ingestion.schemas import BlockKind
@@ -180,9 +180,11 @@ def _is_diagnostic(
         return False
     content = [word for word in words if word != "-"]
     if len(content) >= 2:
-        if not author and rarest_word_zipf(key) >= config.familiar_term_zipf:
+        if not author and is_familiar_general_english(key, config):
             return False
         return frequency >= config.minimum_concept_frequency and c_value >= config.min_term_c_value
     if teaching_sections < 2 or frequency < config.minimum_concept_frequency:
+        return False
+    if is_familiar_general_english(key, config):
         return False
     return rarest_word_zipf(key) < config.diagnostic_unigram_zipf
