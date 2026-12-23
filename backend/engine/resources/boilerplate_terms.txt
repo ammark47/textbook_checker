@@ -27,6 +27,8 @@
 *analyst
 *forecaster
 *legislator
+*investor
+*statistician
 *author
 *textbook
 *paragraph
@@ -129,3 +131,6 @@ website
 video
 bushel
 peso
+demander
+inflow
+fluctuation
