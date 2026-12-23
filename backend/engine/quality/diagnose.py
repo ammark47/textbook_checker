@@ -114,10 +114,11 @@ def _flag_patterns(
     normalized = _normalized_key(name)
     flags: list[tuple[str, str]] = []
 
-    for substring in _denylist_substrings():
-        if substring in normalized:
-            flags.append(("denylist_pattern", substring))
-            break
+    if finding.get("rule") == "MISSING_EXPLANATION":
+        for substring in _denylist_substrings():
+            if substring in normalized:
+                flags.append(("denylist_pattern", substring))
+                break
 
     if normalized in _boilerplate_terms():
         flags.append(("boilerplate_term", normalized))

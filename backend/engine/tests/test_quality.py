@@ -13,6 +13,9 @@ from engine.quality.gates import QualityGates, check_gates
 from engine.tests.fixtures.benchmark_book import main as build_benchmark
 from engine.tests.fixtures.samples.macro_borrower_excerpt import write as write_macro_excerpt
 from engine.tests.fixtures.samples.macro_chart_phrases import write as write_macro_chart
+from engine.tests.fixtures.samples.macro_openstax_walkthrough import (
+    write as write_macro_walkthrough,
+)
 
 
 def _minimal_report(*findings: dict) -> dict:
@@ -167,6 +170,45 @@ def test_macro_chart_sample_surfaces_membrane_potential_only(tmp_path: Path) -> 
     banned = ("tradeoff", "horizontal axis")
     assert not any(
         phrase in (f.get("concept") or "").lower() for f in missing for phrase in banned
+    )
+
+
+@pytest.mark.slow
+def test_macro_openstax_walkthrough_author_ready_top_lists(tmp_path: Path) -> None:
+    var_dir = tmp_path / "var"
+    write_macro_walkthrough(var_dir)
+    with (var_dir / "macro-openstax-walkthrough.pdf").open("rb") as stream:
+        document = ingest(stream)
+    report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
+    missing = sorted(
+        (f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"),
+        key=lambda row: float(row.get("evidence_score") or 0.0),
+        reverse=True,
+    )[:30]
+    use_before = sorted(
+        (f for f in report["findings"] if f.get("rule") == "USE_BEFORE_EXPLANATION"),
+        key=lambda row: float(row.get("evidence_score") or 0.0),
+        reverse=True,
+    )[:15]
+    missing_names = [f.get("concept") for f in missing]
+    assert "liquidity trap" in missing_names
+    assert "automatic stabilizer" in missing_names
+    assert "forward guidance" in missing_names
+    use_names = [f.get("concept") for f in use_before]
+    assert "fiscal multiplier" in use_names
+    assert "current account" in use_names
+    banned = (
+        "tradeoff",
+        "horizontal axis",
+        "united state",
+        "central banker",
+        "economist",
+        "policymaker",
+    )
+    assert not any(
+        banned_phrase in (name or "").lower()
+        for name in missing_names
+        for banned_phrase in banned
     )
 
 

@@ -14,5 +14,31 @@
     "min_use_before_explanation_in_top": 0,
     "required_use_before_concepts": [],
     "forbidden_use_before_substrings": ["tradeoff", "horizontal axis"]
+  },
+  "macro-openstax-walkthrough.pdf.analysis": {
+    "max_high_severity_missing_rows_in_top": 3,
+    "min_missing_explanation_in_top": 3,
+    "required_missing_concepts": [
+      "liquidity trap",
+      "forward guidance",
+      "automatic stabilizer"
+    ],
+    "forbidden_missing_substrings": [
+      "tradeoff",
+      "horizontal axis",
+      "united state",
+      "introductory graph",
+      "central banker",
+      "economist",
+      "policymaker",
+      "aggregate spending",
+      "tax withholding",
+      "disposable income",
+      "budget analyst",
+      "household budget"
+    ],
+    "min_use_before_explanation_in_top": 2,
+    "required_use_before_concepts": ["fiscal multiplier", "current account"],
+    "forbidden_use_before_substrings": ["tradeoff", "horizontal axis", "united state"]
   }
 }

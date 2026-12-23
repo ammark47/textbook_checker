@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from engine.quality.expectations import check_sample_expectations
+from engine.quality.expectations import check_sample_expectations, expectations_for_label
 
 GateStatus = Literal["pass", "fail"]
 
@@ -214,14 +214,18 @@ def check_gates(
             )
         )
         high_missing = int(sample.get("high_severity_missing_rows", 0))
-        ok_high_missing = high_missing <= gates.max_high_severity_missing_rows_in_top_missing
+        spec = expectations_for_label(label if isinstance(label, str) else None)
+        max_high_missing = gates.max_high_severity_missing_rows_in_top_missing
+        if spec and "max_high_severity_missing_rows_in_top" in spec:
+            max_high_missing = int(spec["max_high_severity_missing_rows_in_top"])
+        ok_high_missing = high_missing <= max_high_missing
         checks.append(
             GateCheck(
                 name=f"{label}_high_severity_missing_rows_top_missing",
                 status="pass" if ok_high_missing else "fail",
                 detail=f"HIGH-severity rows in top {gates.missing_explanation_top_n} missing list.",
                 measured=high_missing,
-                expected=f"<= {gates.max_high_severity_missing_rows_in_top_missing}",
+                expected=f"<= {max_high_missing}",
             )
         )
         high_flags = int(sample.get("high_severity_flags", 0))

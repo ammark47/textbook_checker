@@ -1,0 +1,31 @@
+# Head lemmas that end multi-word extractions but are not terminology (often mis-tagged verbs).
+# One lowercase lemma per line.
+
+harden
+tighten
+widen
+narrow
+rise
+fall
+increase
+decrease
+shift
+move
+change
+connect
+build
+make
+take
+give
+show
+appear
+remain
+return
+report
+study
+worry
+limit
+fail
+cushion
+attribute
+blunt

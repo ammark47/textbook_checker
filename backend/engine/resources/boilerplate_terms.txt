@@ -21,6 +21,11 @@
 *appendix
 *lesson
 *student
+*economist
+*banker
+*policymaker
+*analyst
+*forecaster
 *author
 *textbook
 *paragraph
