@@ -1,0 +1,5 @@
+# Normalized phrases that are macro-adjacent but weaker editorial priority than core gaps.
+# MISSING_EXPLANATION evidence scores are scaled for these (rank below primary deficits, traps, etc.).
+
+external imbalance
+deflation expectation

@@ -196,6 +196,8 @@ def test_macro_openstax_walkthrough_author_ready_top_lists(tmp_path: Path) -> No
     assert "forward guidance" in missing_names
     assert "primary deficit" in missing_names
     assert "sovereign risk" in missing_names
+    if "primary deficit" in missing_names and "external imbalance" in missing_names:
+        assert missing_names.index("primary deficit") < missing_names.index("external imbalance")
     use_names = [f.get("concept") for f in use_before]
     assert "fiscal multiplier" in use_names
     assert "current account" in use_names

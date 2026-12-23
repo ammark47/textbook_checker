@@ -2,6 +2,7 @@ import re
 from functools import cache
 from importlib import resources
 
+from engine.analysis.concepts import join_words
 from engine.analysis.context import AnalysisContext
 from engine.analysis.rules import clamp, severity_for
 from engine.analysis.schemas import (
@@ -24,6 +25,23 @@ def _quality_denylist_substrings() -> tuple[str, ...]:
     )
     return tuple(
         line.strip().lower()
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    )
+
+
+_SECONDARY_MACRO_SCORE = 0.82
+
+
+@cache
+def _secondary_macro_phrases() -> frozenset[str]:
+    text = (
+        resources.files("engine.resources")
+        .joinpath("secondary_macro_phrases.txt")
+        .read_text(encoding="utf-8")
+    )
+    return frozenset(
+        join_words(line.strip().lower().split())
         for line in text.splitlines()
         if line.strip() and not line.strip().startswith("#")
     )
@@ -71,6 +89,8 @@ class MissingExplanationRule:
                 + 0.35 * min(len(uses) / (3 * config.missing_explanation_min_occurrences), 1.0)
                 + 0.3 * context.normalized_significance(concept.index)
             )
+            if concept.normalized_name in _secondary_macro_phrases():
+                score = clamp(score * _SECONDARY_MACRO_SCORE)
             name = concept.canonical_name
             first = uses[0]
             findings.append(

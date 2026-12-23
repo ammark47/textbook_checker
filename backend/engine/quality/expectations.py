@@ -82,6 +82,29 @@ def check_sample_expectations(
             )
         )
 
+    rank_pairs = spec.get("missing_rank_pairs") or []
+    if rank_pairs:
+        names = _concept_names(missing_rows)
+        rank_failures: list[str] = []
+        for pair in rank_pairs:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                continue
+            higher, lower = str(pair[0]).lower(), str(pair[1]).lower()
+            if higher not in names or lower not in names:
+                continue
+            if names.index(higher) > names.index(lower):
+                rank_failures.append(f"{higher}>{lower}")
+        ok = not rank_failures
+        checks.append(
+            (
+                f"{prefix}_missing_rank_order",
+                ok,
+                "Core macro gaps must rank above secondary macro-adjacent phrases.",
+                rank_failures or names[:8],
+                "core before secondary pairs",
+            )
+        )
+
     forbidden_missing = [str(s).lower() for s in spec.get("forbidden_missing_substrings") or []]
     if forbidden_missing:
         hits = [

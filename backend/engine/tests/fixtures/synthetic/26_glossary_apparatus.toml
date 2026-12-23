@@ -1,0 +1,36 @@
+title = "Glossary apparatus"
+description = "Key Terms glossary entries explain listed headwords; membrane potential stays missing."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Overview"
+paragraphs = [
+  "Aggregate demand moves when consumption shifts. The chapter preview mentions aggregate demand frequently.",
+  "Membrane potential is never defined. The membrane potential shifts with ion flow.",
+]
+
+[[sections]]
+heading = "Chapter 2 Models"
+paragraphs = [
+  "Another passage references aggregate demand without defining it again.",
+  "The membrane potential returns toward rest in exercises.",
+]
+
+[[sections]]
+heading = "Key Terms"
+level = 1
+paragraphs = [
+  "Aggregate demand: total spending on goods and services at a given price level.",
+  "Current account: the sum of net exports and net primary income.",
+]
+
+[[sections]]
+heading = "Chapter 3 Review"
+paragraphs = [
+  "Reviewers recall aggregate demand from the glossary list.",
+  "Membrane potential appears once more without a definition passage.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"
