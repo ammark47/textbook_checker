@@ -13,3 +13,5 @@ macroeconomic perspective
 fiscal policy
 monetary policy
 openstax
+introductory graph
+aggregate spending

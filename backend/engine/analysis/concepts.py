@@ -111,6 +111,11 @@ def _generic_modifiers() -> frozenset[str]:
 
 
 @functools.cache
+def _spurious_term_heads() -> frozenset[str]:
+    return frozenset(_resource_lines("spurious_term_heads.txt"))
+
+
+@functools.cache
 def _boilerplate() -> tuple[frozenset[str], frozenset[str]]:
     exact: set[str] = set()
     heads: set[str] = set()
@@ -649,8 +654,12 @@ def _rejected(candidate: _Candidate, config: AnalysisConfiguration, excluded: se
         return False
     if candidate.count < config.minimum_concept_frequency:
         return rarest_word_zipf(key) >= config.rare_term_zipf
+    if words[-1] in _spurious_term_heads():
+        return True
     if len(words) == 1:
         return _zipf(words[0]) >= config.common_word_zipf
+    if len(words) >= 3:
+        return rarest_word_zipf(key) >= config.rare_term_zipf
     return all(_zipf(word) >= config.common_phrase_word_zipf for word in words)
 
 

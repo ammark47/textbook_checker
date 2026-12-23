@@ -1,0 +1,35 @@
+title = "Macro phrasing noise"
+description = "Mis-segmented verb heads must not surface as missing explanations."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Expectations"
+paragraphs = [
+  "Inflation expectations harden when oil prices spike. Inflation expectations harden again after a supply shock.",
+  "Central bankers debate whether expectations harden faster than wages adjust.",
+]
+
+[[sections]]
+heading = "Chapter 2 Policy"
+paragraphs = [
+  "Policy may tighten whenever inflation expectations harden. Policy may tighten even if unemployment is elevated.",
+  "Membrane potential is never defined in this chapter. The membrane potential shifts with ion flow.",
+]
+
+[[sections]]
+heading = "Chapter 3 Review"
+paragraphs = [
+  "Review notes repeat that inflation expectations harden during energy crises.",
+  "A second membrane potential example appears here. The membrane potential returns toward rest.",
+]
+
+[[sections]]
+heading = "Chapter 4 Wrap-up"
+paragraphs = [
+  "Students compare episodes where policy tighten alongside rising yields.",
+  "Membrane potential reappears without a definition passage.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"
