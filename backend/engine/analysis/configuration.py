@@ -76,6 +76,11 @@ class AnalysisConfiguration:
     # unexplained or as an unresolved back-reference) when even its rarest word has at least
     # this wordfreq Zipf frequency ("price", "direction"). 8 disables.
     familiar_term_zipf: float = 4.5
+    # Multi-word phrases whose least-common word exceeds this Zipf and whose words are similarly
+    # common are ordinary English ("horizontal axis"), not subject terminology.
+    familiar_phrase_part_zipf: float = 3.8
+    # Maximum spread (max Zipf minus min Zipf) across phrase words for the balanced-familiar rule.
+    familiar_phrase_balance_max: float = 0.5
     # Unexplained single words at or above this Zipf frequency ("worker", "quantity") are
     # treated as ordinary vocabulary rather than missing technical definitions.
     missing_unigram_zipf: float = 4.0
@@ -122,6 +127,8 @@ class AnalysisConfiguration:
             "common_phrase_word_zipf",
             "rare_term_zipf",
             "familiar_term_zipf",
+            "familiar_phrase_part_zipf",
+            "familiar_phrase_balance_max",
             "missing_unigram_zipf",
             "diagnostic_unigram_zipf",
         ):

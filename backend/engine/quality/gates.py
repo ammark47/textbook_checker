@@ -14,7 +14,8 @@ Threshold reference (override via ``QualityGates`` / CLI flags):
 | sample_*_denylist_top_       | 0       | Denylist substring hits in top-N missing |
 | missing                      |         | rows (geographic/publisher boilerplate). |
 | sample_*_suspect_top_missing | 0       | Top-N rows with denylist, proper-name,   |
-|                              |         | or heading-echo diagnose patterns.       |
+|                              |         | heading-echo, or familiar-general-       |
+|                              |         | English diagnose patterns.               |
 | sample_*_high_severity_flags | 2       | HIGH severity rows that still match any  |
 | _top_missing                 |         | diagnose pattern (likely false positives).|
 | sample_*_benchmark_topic_    | 0       | Top-N rows whose concept ends with the   |

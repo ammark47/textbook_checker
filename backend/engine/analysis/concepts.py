@@ -137,9 +137,49 @@ def rarest_word_zipf(key: str) -> float:
     though "potential" alone is common. Generic discourse modifiers ("motivating") carry no
     technical content and are ignored.
     """
+    words = _content_words(key)
+    return min(_zipf(word) for word in words)
+
+
+def _content_words(key: str) -> list[str]:
     words = key.replace("-", " ").split()
-    content = [word for word in words if word not in _generic_modifiers()] or words
-    return min(_zipf(word) for word in content)
+    content = [word for word in words if word not in _generic_modifiers()]
+    return content or words
+
+
+def _compound_familiarity_zipf(word: str) -> float:
+    """Zipf for closed compounds via spaced/hyphenated lookups and common-word splits."""
+    best = _zipf(word)
+    spaced = word.replace("-", " ")
+    if spaced != word:
+        best = max(best, _zipf(spaced))
+    if "-" in word or " " in word:
+        return best
+    for index in range(3, len(word) - 2):
+        left, right = word[:index], word[index:]
+        if _zipf(left) >= 4.0 and _zipf(right) >= 4.0:
+            best = max(best, _zipf(f"{left} {right}"))
+    return best
+
+
+def is_familiar_general_english(key: str, config: AnalysisConfiguration) -> bool:
+    """Whether a normalized concept key is well-understood general vocabulary (KDD §3.2 style).
+
+    Closed compounds such as "tradeoff" borrow familiarity from their parts ("trade off").
+    Balanced multi-word phrases such as "horizontal axis" use ordinary chart language rather
+    than a rare technical head noun.
+    """
+    words = _content_words(key)
+    if not words:
+        return True
+    if len(words) == 1:
+        return _compound_familiarity_zipf(words[0]) >= config.familiar_term_zipf
+    zipfs = [_zipf(word) for word in words]
+    if min(zipfs) >= config.familiar_phrase_part_zipf and (
+        max(zipfs) - min(zipfs)
+    ) <= config.familiar_phrase_balance_max:
+        return True
+    return rarest_word_zipf(key) >= config.familiar_term_zipf
 
 
 def _is_term_token(token: Token) -> bool:

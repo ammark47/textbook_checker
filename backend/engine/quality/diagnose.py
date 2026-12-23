@@ -8,7 +8,13 @@ from functools import cache
 from importlib import resources
 from typing import Any, Literal
 
-from engine.analysis.concepts import _boilerplate, join_words, rarest_word_zipf
+from engine.analysis.concepts import (
+    _boilerplate,
+    is_familiar_general_english,
+    join_words,
+    rarest_word_zipf,
+)
+from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.schemas import Severity
 
 FixCategory = Literal["minor", "holistic", "research"]
@@ -19,6 +25,7 @@ _PATTERN_TYPES = (
     "proper_name_phrase",
     "common_unigram",
     "heading_echo",
+    "familiar_general_english",
 )
 
 _TITLE_QUOTED = re.compile(r"\u201c([^\u201d]+)\u201d")
@@ -130,6 +137,12 @@ def _flag_patterns(
     if finding.get("rule") == "MISSING_EXPLANATION" and _heading_echo(name, finding.get("section")):
         flags.append(("heading_echo", (finding.get("section") or {}).get("heading", "")))
 
+    analysis = AnalysisConfiguration.from_dict(config)
+    if finding.get("rule") == "MISSING_EXPLANATION" and is_familiar_general_english(
+        normalized, analysis
+    ):
+        flags.append(("familiar_general_english", normalized))
+
     return tuple(flags)
 
 
@@ -137,7 +150,10 @@ def _suggested_fix(patterns: tuple[tuple[str, str], ...]) -> FixCategory:
     kinds = {kind for kind, _ in patterns}
     if not kinds:
         return "minor"
-    if kinds <= {"denylist_pattern", "boilerplate_term", "heading_echo"}:
+    minor_only = frozenset(
+        {"denylist_pattern", "boilerplate_term", "heading_echo", "familiar_general_english"}
+    )
+    if kinds <= minor_only:
         return "minor"
     if "proper_name_phrase" in kinds or "common_unigram" in kinds:
         return "holistic"
@@ -221,7 +237,9 @@ def diagnose_report(
     curriculum_topic_hits = 0
     high_severity_missing_rows = 0
     high_severity_flags = 0
-    _suspect_kinds = frozenset({"denylist_pattern", "proper_name_phrase", "heading_echo"})
+    _suspect_kinds = frozenset(
+        {"denylist_pattern", "proper_name_phrase", "heading_echo", "familiar_general_english"}
+    )
     top_rows: list[dict[str, Any]] = []
     for finding in top_missing:
         patterns = _flag_patterns(finding, config=config)

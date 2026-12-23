@@ -1,0 +1,46 @@
+title = "Macro graphs and tradeoffs"
+description = "Ordinary chart language and closed compounds are not missing explanations."
+labelled_rules = ["MISSING_EXPLANATION"]
+
+[[sections]]
+heading = "Chapter 1 Tradeoffs"
+paragraphs = [
+  "Every choice involves a tradeoff between benefits and costs.",
+  "Students read the tradeoff on the horizontal axis of the supply and demand graph.",
+  "The tradeoff sharpens when policy shifts aggregate spending.",
+]
+
+[[sections]]
+heading = "Chapter 2 Supply"
+paragraphs = [
+  "The tradeoff appears again on the horizontal axis of each labor-market graph.",
+  "Another tradeoff separates efficiency and equity in public finance.",
+  "Policy shifts the horizontal axis when inflation changes the price level.",
+]
+
+[[sections]]
+heading = "Chapter 3 Measurement"
+paragraphs = [
+  "Instructors plot the tradeoff on the horizontal axis during review sessions.",
+  "A second tradeoff shows up when students compare exports and imports.",
+  "Aggregate spending changes still move the horizontal axis in the model.",
+]
+
+[[sections]]
+heading = "Chapter 4 Signals"
+paragraphs = [
+  "Membrane potential is never defined in this chapter. The membrane potential shifts with ion flow.",
+  "The membrane potential returns toward rest between action potentials.",
+  "Each neuron reports a membrane potential when instructors connect biology to macro models.",
+]
+
+[[sections]]
+heading = "Chapter 5 Applications"
+paragraphs = [
+  "A second membrane potential example appears in the review notes. The membrane potential remains the same technical placeholder across sections.",
+  "Students compare exports and imports without revisiting the membrane potential definition.",
+]
+
+[[expected_findings]]
+rule = "MISSING_EXPLANATION"
+concept = "membrane potential"

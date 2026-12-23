@@ -1,7 +1,12 @@
 from typing import Any
 
 from engine.analysis.annotation import annotate, normalize_lemma
-from engine.analysis.concepts import glossary_headword_span, term_keys
+from engine.analysis.concepts import (
+    glossary_headword_span,
+    is_familiar_general_english,
+    term_keys,
+)
+from engine.analysis.configuration import AnalysisConfiguration
 from engine.analysis.schemas import ExplanationStatus
 from engine.evaluation.fixtures import to_ingested_document
 from engine.ingestion.schemas import BlockKind
@@ -146,6 +151,16 @@ def test_bold_glossary_headword_keeps_the_full_term(nlp: Any) -> None:
 
     assert span is not None
     assert block.text[block.tokens[span[0]].start : block.tokens[span[1] - 1].end] == "labor market"
+
+
+def test_familiar_general_english_compounds_and_chart_phrases() -> None:
+    config = AnalysisConfiguration()
+    assert is_familiar_general_english("tradeoff", config)
+    assert is_familiar_general_english("horizontal axis", config)
+    assert is_familiar_general_english("vertical axis", config)
+    assert not is_familiar_general_english("membrane potential", config)
+    assert not is_familiar_general_english("aggregate demand", config)
+    assert not is_familiar_general_english("eigenvalue", config)
 
 
 def test_uncoloned_glossary_headwords_explain_multiword_terms(run_analysis: Analyzer) -> None:

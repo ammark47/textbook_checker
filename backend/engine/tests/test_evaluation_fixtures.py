@@ -16,7 +16,7 @@ from engine.tests.fixtures.builders import PdfOptions, build_docx, build_pdf
 def test_fixtures_are_well_formed() -> None:
     books = load_books(DEFAULT_FIXTURES)
 
-    assert len(books) == 22
+    assert len(books) == 23
     for book in books:
         assert book.sections, book.name
         assert set(book.labelled_rules) <= set(ALL_RULES), book.name
@@ -56,7 +56,7 @@ def test_clean_exercise_fixture_has_no_missing_explanation_false_positives(nlp: 
 def test_evaluation_reports_counts_from_a_real_run(nlp: Any) -> None:
     report = evaluate(nlp=nlp)
 
-    assert report["fixtures"] == 22
+    assert report["fixtures"] == 23
     me = report["per_rule"]["MISSING_EXPLANATION"]
     assert me["false_positives"] == 0
     assert set(report["per_rule"]) == set(ALL_RULES)

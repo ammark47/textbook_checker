@@ -22,7 +22,9 @@ _OPENING = (
 _FILLER = (
     "The United States trades with many partners. Borrowing from abroad can finance "
     "investment in the United States. Federal spending and tax policy can change total "
-    "spending in the economy."
+    "spending in the economy. Every policy choice involves a tradeoff between benefits "
+    "and costs. Students often read that tradeoff on the horizontal axis when plotting "
+    "total spending."
 )
 
 
