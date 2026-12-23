@@ -6,7 +6,7 @@ ENGINE_PYTEST := $(UV) pytest engine/tests -p no:django -o addopts="--disable-so
 
 .PHONY: help install up down logs migrate makemigrations run worker recover test test-engine \
 	test-engine-all test-app test-integration test-e2e lint format typecheck check evaluate \
-	benchmark benchmark-stack walkthrough analyze cleanup-files schema superuser
+	benchmark benchmark-stack walkthrough analyze quality-check cleanup-files schema superuser
 
 help: ## Show available commands
 	@$(UV) python -c "import re,pathlib;[print(f'{m[0]:<18} {m[1]}') for m in re.findall(r'^([a-z-]+):.*?## (.*)$$', pathlib.Path('Makefile').read_text(), re.M)]"
@@ -75,6 +75,9 @@ check: lint typecheck test ## Lint, type check and test
 
 evaluate: ## Evaluate diagnostic rules against labelled synthetic fixtures
 	$(UV) python -m engine evaluate --output evaluation/reports/latest.json
+
+quality-check: ## Fixture evaluate + sample diagnosis gates for coordinator loops
+	$(UV) python -m engine quality-check --var-dir var --generate-benchmark --analyze-samples
 
 benchmark: ## Engine-only runtime and memory: make benchmark FILE=path/to/book.pdf
 	$(UV) python -m engine benchmark $(FILE)
