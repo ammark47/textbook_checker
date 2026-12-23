@@ -45,6 +45,20 @@ def _boilerplate_terms() -> frozenset[str]:
     return exact
 
 
+@cache
+def _benchmark_curriculum_topics() -> frozenset[str]:
+    text = (
+        resources.files("engine.resources")
+        .joinpath("benchmark_curriculum_topics.txt")
+        .read_text(encoding="utf-8")
+    )
+    return frozenset(
+        line.strip().lower()
+        for line in text.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    )
+
+
 def _concept_name(finding: dict[str, Any]) -> str | None:
     concept = finding.get("concept")
     if isinstance(concept, str) and concept.strip():
@@ -204,6 +218,8 @@ def diagnose_report(
     denylist_hits = 0
     suspect_pattern_hits = 0
     benchmark_topic_filler_hits = 0
+    curriculum_topic_hits = 0
+    high_severity_missing_rows = 0
     high_severity_flags = 0
     _suspect_kinds = frozenset({"denylist_pattern", "proper_name_phrase", "heading_echo"})
     top_rows: list[dict[str, Any]] = []
@@ -218,6 +234,10 @@ def diagnose_report(
         concept_name = (_concept_name(finding) or "").lower()
         if concept_name.endswith(" reward"):
             benchmark_topic_filler_hits += 1
+        if concept_name in _benchmark_curriculum_topics():
+            curriculum_topic_hits += 1
+        if str(finding.get("severity")) == Severity.HIGH.value:
+            high_severity_missing_rows += 1
         is_high = str(finding.get("severity")) == Severity.HIGH.value and bool(patterns)
         if is_high:
             high_severity_flags += 1
@@ -256,6 +276,8 @@ def diagnose_report(
             "denylist_hits": denylist_hits,
             "suspect_pattern_hits": suspect_pattern_hits,
             "benchmark_topic_filler_hits": benchmark_topic_filler_hits,
+            "curriculum_topic_hits": curriculum_topic_hits,
+            "high_severity_missing_rows": high_severity_missing_rows,
             "high_severity_flags": high_severity_flags,
             "rows": top_rows,
         },

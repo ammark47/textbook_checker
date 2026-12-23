@@ -15,15 +15,20 @@ from pathlib import Path
 
 from engine.tests.fixtures.builders import PdfOptions, book, build_docx, build_pdf
 
+_OPENING = (
+    "Aggregate demand is defined as the total spending on goods and services in an economy "
+    "at a given price level."
+)
 _FILLER = (
     "The United States trades with many partners. Borrowing from abroad can finance "
-    "investment in the United States. Federal spending and tax policy affect aggregate demand."
+    "investment in the United States. Federal spending and tax policy can change total "
+    "spending in the economy."
 )
 
 
 def macro_borrower_excerpt():
     return book(
-        ("The United States as a Global Borrower", 1, [_FILLER, _FILLER]),
+        ("The United States as a Global Borrower", 1, [_OPENING, _FILLER]),
         ("United States in the Global Economy", 1, [_FILLER, _FILLER]),
         ("Fiscal Policy in the United States", 1, [_FILLER, _FILLER]),
         title="Macro excerpt (synthetic)",

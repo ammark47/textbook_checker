@@ -212,7 +212,18 @@ def test_captions_and_examples_are_classified() -> None:
 
 
 def test_detects_english() -> None:
-    document = to_ingested_document(book(("Chapter 1", 1, [long_paragraph("waves", 12)])))
+    document = to_ingested_document(
+        book(
+            (
+                "Chapter 1",
+                1,
+                [
+                    "This textbook chapter is written in English for students and teachers.",
+                    long_paragraph("waves", 12),
+                ],
+            )
+        )
+    )
 
     assert document.language == "en"
 

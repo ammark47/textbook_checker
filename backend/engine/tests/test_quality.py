@@ -10,6 +10,7 @@ from engine.cli import EXIT_OK, main
 from engine.ingestion.pipeline import ingest
 from engine.quality.diagnose import diagnose_report
 from engine.quality.gates import QualityGates, check_gates
+from engine.tests.fixtures.benchmark_book import main as build_benchmark
 from engine.tests.fixtures.samples.macro_borrower_excerpt import write as write_macro_excerpt
 
 
@@ -92,6 +93,25 @@ def test_gates_pass_with_fixture_recall_and_clean_samples() -> None:
 
 
 @pytest.mark.slow
+def test_benchmark_sample_top_missing_is_author_ready(tmp_path: Path) -> None:
+    var_dir = tmp_path / "var"
+    build_benchmark(var_dir)
+    with (var_dir / "benchmark-book.pdf").open("rb") as stream:
+        document = ingest(stream)
+    report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
+    missing = sorted(
+        (f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"),
+        key=lambda row: float(row.get("evidence_score") or 0.0),
+        reverse=True,
+    )[:20]
+    assert not missing, missing[:3]
+    diagnosis = diagnose_report(report, label="benchmark")
+    top = diagnosis["missing_explanation_top"]
+    assert top["curriculum_topic_hits"] == 0
+    assert top["high_severity_missing_rows"] == 0
+
+
+@pytest.mark.slow
 def test_macro_borrower_sample_has_no_united_states_missing_explanation(tmp_path: Path) -> None:
     var_dir = tmp_path / "var"
     write_macro_excerpt(var_dir)
@@ -101,6 +121,7 @@ def test_macro_borrower_sample_has_no_united_states_missing_explanation(tmp_path
     report = result_to_dict(analyze(document, AnalysisConfiguration()), document)
     missing = [f for f in report["findings"] if f.get("rule") == "MISSING_EXPLANATION"]
     assert not any("United States" in (f.get("title") or "") for f in missing)
+    assert not missing, "macro excerpt should define aggregate demand in opening"
 
 
 @pytest.mark.slow
