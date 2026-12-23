@@ -1,0 +1,14 @@
+# Normalized chapter themes from synthetic benchmark-book generation.
+# Top-N MISSING_EXPLANATION rows should not list these when the benchmark defines each theme.
+thermodynamic equilibrium
+vector spaces
+cell membranes
+supply curves
+electric fields
+chemical kinetics
+linear regression
+plate tectonics
+neural networks
+graph traversal
+optical refraction
+protein structure

@@ -19,6 +19,10 @@ Threshold reference (override via ``QualityGates`` / CLI flags):
 | _top_missing                 |         | diagnose pattern (likely false positives).|
 | sample_*_benchmark_topic_    | 0       | Top-N rows whose concept ends with the   |
 | filler_suffix                |         | benchmark filler artifact `` reward``.    |
+| sample_*_curriculum_topics_  | 0       | Benchmark chapter themes still missing in|
+| top_missing                  |         | top-N (generator should define each).    |
+| sample_*_high_severity_      | 0       | HIGH severity rows in top-N missing list.|
+| missing_rows                 |         |                                          |
 +------------------------------+---------+------------------------------------------+
 """
 
@@ -46,6 +50,8 @@ class QualityGates:
     max_missing_explanation_false_positives: int = 0
     max_benchmark_topic_filler_in_top_missing: int = 0
     benchmark_topic_filler_suffix: str = " reward"
+    max_curriculum_topic_hits_in_top_missing: int = 0
+    max_high_severity_missing_rows_in_top_missing: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -60,6 +66,12 @@ class QualityGates:
                 self.max_benchmark_topic_filler_in_top_missing
             ),
             "benchmark_topic_filler_suffix": self.benchmark_topic_filler_suffix,
+            "max_curriculum_topic_hits_in_top_missing": (
+                self.max_curriculum_topic_hits_in_top_missing
+            ),
+            "max_high_severity_missing_rows_in_top_missing": (
+                self.max_high_severity_missing_rows_in_top_missing
+            ),
         }
 
 
@@ -185,6 +197,28 @@ def check_gates(
                 detail="Benchmark template filler concepts in top MISSING_EXPLANATION.",
                 measured=filler_hits,
                 expected=f"<= {gates.max_benchmark_topic_filler_in_top_missing}",
+            )
+        )
+        curriculum = int(sample.get("curriculum_topic_hits", 0))
+        ok_curriculum = curriculum <= gates.max_curriculum_topic_hits_in_top_missing
+        checks.append(
+            GateCheck(
+                name=f"{label}_curriculum_topics_top_missing",
+                status="pass" if ok_curriculum else "fail",
+                detail="Benchmark curriculum theme names in top MISSING_EXPLANATION.",
+                measured=curriculum,
+                expected=f"<= {gates.max_curriculum_topic_hits_in_top_missing}",
+            )
+        )
+        high_missing = int(sample.get("high_severity_missing_rows", 0))
+        ok_high_missing = high_missing <= gates.max_high_severity_missing_rows_in_top_missing
+        checks.append(
+            GateCheck(
+                name=f"{label}_high_severity_missing_rows_top_missing",
+                status="pass" if ok_high_missing else "fail",
+                detail=f"HIGH-severity rows in top {gates.missing_explanation_top_n} missing list.",
+                measured=high_missing,
+                expected=f"<= {gates.max_high_severity_missing_rows_in_top_missing}",
             )
         )
         high_flags = int(sample.get("high_severity_flags", 0))
